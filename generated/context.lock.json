@@ -2,7 +2,9 @@
   "definition": {
     "access": {
       "auditor": {
-        "documents": [],
+        "documents": [
+          "fraud-policy"
+        ],
         "features": [],
         "receipts": "read"
       },
@@ -19,7 +21,9 @@
         "receipts": "read"
       },
       "reviewer": {
-        "documents": [],
+        "documents": [
+          "fraud-policy"
+        ],
         "features": [],
         "receipts": "read"
       }
@@ -147,7 +151,7 @@
         "topic": "bank.transactions"
       }
     },
-    "version": "1.1.0"
+    "version": "1.2.0"
   },
   "features": {
     "avg_amount_30d": "d5904a0213992f87e41dd875e38c10b35f676dd681d8cedbc0e6a059ed3cb635",
@@ -155,7 +159,7 @@
     "new_device": "bae221234bc6706de6fe45e7e99e0eef6d7f10021748f8938592b0ef249cc86d",
     "txn_count_24h": "70352efc0b5bffd379d843693204100fcc2c636ec385f237f7f22b1ce71f782a"
   },
-  "hash": "e99add9d1ef6b5a4594faf53dd10e7b684d204e9fb3a3d61b1221b739b67079c",
+  "hash": "c024cdb822eb9f89b2c92cc35e4aa421c437637e11c542c38d3c293a11acdc85",
   "name": "fraud-context",
-  "version": "1.1.0"
+  "version": "1.2.0"
 }

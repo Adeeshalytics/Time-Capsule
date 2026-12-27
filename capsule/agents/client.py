@@ -16,7 +16,14 @@ class Client(Protocol):
     """The two things an agent can do: ask for context, and record what it decided."""
 
     def get_context(
-        self, *, case_id: str, step: str, customer_id: str, features: list[str], key: str
+        self,
+        *,
+        case_id: str,
+        step: str,
+        customer_id: str,
+        features: list[str],
+        policy_question: str,
+        key: str,
     ) -> dict[str, Any]: ...
 
     def record_decision(self, decision: dict[str, Any], key: str) -> dict[str, Any]: ...
@@ -28,13 +35,21 @@ class ContextClient:
     """Set up with the API's address and an Authorization header."""
 
     def get_context(
-        self, *, case_id: str, step: str, customer_id: str, features: list[str], key: str
+        self,
+        *,
+        case_id: str,
+        step: str,
+        customer_id: str,
+        features: list[str],
+        policy_question: str,
+        key: str,
     ) -> dict[str, Any]:
         body = {
             "case_id": case_id,
             "step": step,
             "customer_id": customer_id,
             "features": features,
+            "policy_question": policy_question,
         }
         return self._post("/v1/context", body, key)
 

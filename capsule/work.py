@@ -85,7 +85,9 @@ class Worker:
         return True
 
 
-def handlers(open_model: Callable[[], Any], verifier: Any) -> dict[str, Handler]:
+def handlers(
+    open_model: Callable[[], Any], verifier: Any, embedder: Any = None
+) -> dict[str, Handler]:
     """The kinds of job there are."""
     from capsule.impact import UnknownChange, of_facts, positions_of
     from capsule.replay import NoSuchRun, replay_impact
@@ -103,7 +105,13 @@ def handlers(open_model: Callable[[], Any], verifier: Any) -> dict[str, Handler]
 
     def replay(connection: Connection, request: Mapping[str, Any]) -> dict[str, Any]:
         try:
-            done = replay_impact(connection, UUID(request["impact_run_id"]), open_model(), verifier)
+            done = replay_impact(
+                connection,
+                UUID(request["impact_run_id"]),
+                open_model(),
+                verifier,
+                embedder=embedder,
+            )
         except NoSuchRun as error:
             raise Refused(f"no impact run {error}") from error
         groups: dict[str, list[str]] = {"same": [], "changed": [], "inconclusive": []}

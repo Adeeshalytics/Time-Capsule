@@ -14,6 +14,9 @@ from capsule.database import Connection
 from capsule.features import recalculate
 from capsule.history import position_at
 
+POLICY = "policy:"
+"""Marks an effect on a policy document, where the values are its versions."""
+
 
 class UnknownChange(LookupError):
     pass
@@ -25,6 +28,8 @@ class Cause(StrEnum):
     SLOW_PIPELINE = "slow pipeline"
     """The fact was in the store, but the value served had not been recalculated."""
     WRONG_FORMULA = "wrong formula"
+    POLICY_CHANGE = "policy change"
+    """Another policy version applied at the time, but was stored too late to be shown."""
 
 
 @dataclass(frozen=True)
@@ -111,6 +116,34 @@ def of_formula(connection: Connection, wrong_hash: str, right_hash: str) -> Impa
         if before != after:
             effects.append(_effect(use, before, after, Cause.WRONG_FORMULA))
     return _save(connection, {"wrong": wrong_hash, "right": right_hash}, uses, effects)
+
+
+def of_policy(connection: Connection, document: str) -> Impact:
+    """Decisions that were shown another version than the one that applied, as we know today."""
+    rows = connection.execute(
+        """
+        SELECT DISTINCT d.id, d.case_id, d.customer_id, d.decided_at, shown.version AS shown,
+            (SELECT v.version FROM document_versions v
+             WHERE v.document = %(document)s AND v.applies_from <= d.decided_at
+             ORDER BY v.applies_from DESC, v.version DESC LIMIT 1) AS applied
+        FROM decisions d
+        JOIN decision_receipts r ON r.decision_id = d.id
+        JOIN receipt_passages rp ON rp.receipt_id = r.receipt_id
+        JOIN passages p ON p.id = rp.passage_id
+        JOIN document_versions shown ON shown.id = p.version_id
+        WHERE shown.document = %(document)s
+        ORDER BY d.decided_at, d.id
+        """,
+        {"document": document},
+    ).fetchall()
+    name = f"{POLICY}{document}"
+    uses = [_Use(row[0], row[1], row[2], row[3], name, "", str(row[4]), 0) for row in rows]
+    effects = [
+        _effect(use, use.served, str(row[5]), Cause.POLICY_CHANGE)
+        for use, row in zip(uses, rows, strict=True)
+        if row[4] != row[5]
+    ]
+    return _save(connection, {"policy": document}, uses, effects)
 
 
 def _effect_of_facts(

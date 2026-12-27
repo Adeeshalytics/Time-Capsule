@@ -39,6 +39,17 @@ class FeatureAnswer:
 
 
 @dataclass(frozen=True)
+class ShownPassage:
+    """A policy passage as the agent saw it, whatever the policy says today."""
+
+    document: str
+    version: int
+    section: str
+    content: str
+    cited: bool
+
+
+@dataclass(frozen=True)
 class Explanation:
     decision_id: UUID
     case_id: str
@@ -53,6 +64,9 @@ class Explanation:
     known_up_to: int
     true_up_to: int
     features: list[FeatureAnswer]
+    passages: list[ShownPassage]
+    dropped_citations: list[str]
+    """Passages the agent cited but was never shown."""
 
 
 def latest_decision(connection: Connection, case_id: str) -> UUID:
@@ -102,7 +116,25 @@ def explain(connection: Connection, decision_id: UUID, verifier: Verifier) -> Ex
             _answer(connection, item, body["customer_id"], decided_at, known_up_to, true_up_to)
             for _, item in sorted(items.items())
         ],
+        passages=_passages(connection, decision_id, body.get("citations", [])),
+        dropped_citations=body.get("dropped_citations", []),
     )
+
+
+def _passages(
+    connection: Connection, decision_id: UUID, citations: Collection[str]
+) -> list[ShownPassage]:
+    rows = connection.execute(
+        "SELECT DISTINCT p.id, v.document, v.version, p.number, p.section, p.content"
+        " FROM decision_receipts d JOIN receipt_passages r USING (receipt_id)"
+        " JOIN passages p ON p.id = r.passage_id JOIN document_versions v ON v.id = p.version_id"
+        " WHERE d.decision_id = %s ORDER BY v.document, v.version, p.number",
+        [decision_id],
+    )
+    return [
+        ShownPassage(document, version, section, content, str(passage_id) in citations)
+        for passage_id, document, version, _, section, content in rows
+    ]
 
 
 def _answer(

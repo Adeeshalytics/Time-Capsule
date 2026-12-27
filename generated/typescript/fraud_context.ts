@@ -1,7 +1,7 @@
-// Generated from fraud-context 1.1.0. Do not edit.
+// Generated from fraud-context 1.2.0. Do not edit.
 
 export const CONTEXT_NAME = "fraud-context";
-export const CONTEXT_HASH = "e99add9d1ef6b5a4594faf53dd10e7b684d204e9fb3a3d61b1221b739b67079c";
+export const CONTEXT_HASH = "c024cdb822eb9f89b2c92cc35e4aa421c437637e11c542c38d3c293a11acdc85";
 
 /** Facts for one customer. Null means missing or too old, never zero. */
 export interface FraudContext {

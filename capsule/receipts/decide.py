@@ -26,6 +26,8 @@ class DecisionInput:
     code_version: str
     inputs: Mapping[str, str] = field(default_factory=dict)
     """What the agent was asked to decide, which a replay needs as well as the receipts."""
+    citations: Sequence[str] = ()
+    """Policy passages the agent says it relied on."""
     recommended: str | None = None
     """What the agent chose, when a person had the last word."""
 
@@ -53,6 +55,13 @@ def record_decision(
             if not is_genuine(connection, receipt_id, signer.verifier):
                 raise DecisionRefused(f"receipt {receipt_id} was changed after it was signed")
         customer_id = customers.pop()
+        shown = {
+            str(row[0])
+            for row in connection.execute(
+                "SELECT passage_id FROM receipt_passages WHERE receipt_id = ANY(%s)", [receipt_ids]
+            )
+        }
+        cited = sorted(set(decision.citations))
         decided_at: datetime | None = None
 
         def make_body(_: UUID, now: datetime) -> dict[str, Any]:
@@ -71,6 +80,8 @@ def record_decision(
                 "prompt_hash": decision.prompt_hash,
                 "code_version": decision.code_version,
                 "inputs": dict(decision.inputs),
+                "citations": [c for c in cited if c in shown],
+                "dropped_citations": [c for c in cited if c not in shown],
                 "recommended": decision.recommended or decision.outcome,
                 "decided_at": text(now),
             }
