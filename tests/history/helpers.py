@@ -26,5 +26,5 @@ def fact(key: str = "t1", revision: int = 1, **changes: Any) -> NewFact:
     return NewFact(**(details | changes))
 
 
-def add(connection: Connection, signer: Signer, *facts: NewFact) -> Added:
-    return append(connection, facts, batch_hash="batch", run_id=RUN, signer=signer)
+def add(connection: Connection, signer: Signer, *facts: NewFact, batch: str = "batch") -> Added:
+    return append(connection, facts, batch_hash=batch, run_id=RUN, signer=signer)
