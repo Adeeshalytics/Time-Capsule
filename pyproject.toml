@@ -5,9 +5,15 @@ description = "Proves what an AI agent knew when it made a decision, and finds t
 readme = "README.md"
 requires-python = ">=3.12,<3.14"
 dependencies = [
+    "typer>=0.20,<1",
+    "boto3>=1.45.8,<2",
+    "confluent-kafka>=2.16.2,<3",
     "cryptography>=46,<50",
     "psycopg[binary]>=3.3.11,<4",
 ]
+
+[project.scripts]
+capsule = "capsule.cli:app"
 
 [dependency-groups]
 dev = [
@@ -32,7 +38,12 @@ packages = ["capsule"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
-markers = ["database: needs the Compose database"]
+markers = [
+    "database: needs the Compose database",
+    "objects: needs the Compose object store",
+    "kafka: needs Kafka from the full Compose profile",
+    "bank: needs the mock bank from the full Compose profile",
+]
 addopts = "--strict-markers"
 
 [tool.ruff]
@@ -46,6 +57,6 @@ strict = true
 packages = ["capsule", "experiments", "tests"]
 
 [[tool.mypy.overrides]]
-module = ["feast.*", "pandas.*"]
+module = ["boto3.*", "botocore.*", "confluent_kafka.*", "feast.*", "pandas.*"]
 ignore_missing_imports = true
 follow_imports = "skip"
