@@ -1,3 +1,10 @@
+FROM node:24-slim AS screen
+WORKDIR /src
+COPY review-ui/package.json review-ui/package-lock.json ./
+RUN npm ci
+COPY review-ui .
+RUN npm run check && npm run build
+
 FROM python:3.12-slim AS build
 COPY --from=ghcr.io/astral-sh/uv:0.13.15 /uv /bin/uv
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PROJECT_ENVIRONMENT=/venv
@@ -13,6 +20,8 @@ COPY --from=build /venv /venv
 WORKDIR /app
 COPY contexts contexts
 COPY generated generated
+COPY policies policies
+COPY --from=screen /src/dist review-ui/dist
 ENV PATH=/venv/bin:$PATH PYTHONUNBUFFERED=1
 USER 10001
 EXPOSE 8000

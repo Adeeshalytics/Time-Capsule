@@ -33,6 +33,7 @@ SCOPE = {
     "/v1/reviews": "reviews:write",
     "/v1/reviews/{review_id}/resolve": "reviews:write",
     "/v1/quarantine": "quarantine:read",
+    "/v1/decisions/{decision_id}/timeline": "receipts:read",
     "/v1/cases/{case_id}/decisions": "receipts:read",
     "/v1/subscriptions": "notices:write",
     "/v1/subscriptions/{subscription_id}": "notices:write",
@@ -49,7 +50,7 @@ BODIES: dict[str, dict[str, Any]] = {
 
 
 def endpoints() -> list[tuple[str, str]]:
-    services: Any = SimpleNamespace(context=CONTEXT)
+    services: Any = SimpleNamespace(context=CONTEXT, screen=None)
     paths = create_app(services).openapi()["paths"]
     return [(method.upper(), path) for path, methods in paths.items() for method in methods]
 

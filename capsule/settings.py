@@ -79,6 +79,12 @@ def notice_hosts() -> frozenset[str]:
     return frozenset(host.strip().lower() for host in listed if host.strip())
 
 
+def screen_folder() -> Path | None:
+    """The built review screen, if there is one."""
+    folder = Path(os.environ.get("CAPSULE_SCREEN", "review-ui/dist"))
+    return folder if (folder / "index.html").exists() else None
+
+
 def lineage_url() -> str | None:
     return os.environ.get("OPENLINEAGE_URL")
 

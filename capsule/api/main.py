@@ -14,7 +14,14 @@ from capsule.database import app_url, database_url
 from capsule.definitions import load
 from capsule.privacy.masking import mask_logs
 from capsule.receipts import StoredValues, Values
-from capsule.settings import Keys, context_file, embedder, generated_folder, notice_hosts
+from capsule.settings import (
+    Keys,
+    context_file,
+    embedder,
+    generated_folder,
+    notice_hosts,
+    screen_folder,
+)
 from capsule.tracing import start_exporting
 
 
@@ -59,5 +66,6 @@ def app_from_environment() -> FastAPI:
         limiter=limiter_from_environment(),
         embedder=embedder(),
         notice_hosts=notice_hosts(),
+        screen=screen_folder(),
     )
     return create_app(services)
