@@ -13,6 +13,7 @@ from fastapi.responses import JSONResponse
 from psycopg_pool import PoolTimeout
 from starlette.exceptions import HTTPException
 
+from capsule.explain import NoSuchDecision
 from capsule.receipts import DecisionRefused, Unexplained, UnknownFeature
 
 log = logging.getLogger(__name__)
@@ -72,6 +73,10 @@ def add_error_handlers(app: FastAPI) -> None:
     def unknown(request: Request, error: UnknownFeature) -> JSONResponse:
         return answer(request, 422, f"Unknown feature: {error}")
 
+    @app.exception_handler(NoSuchDecision)
+    def no_decision(request: Request, error: NoSuchDecision) -> JSONResponse:
+        return answer(request, 404, "No such decision")
+
     @app.exception_handler(DecisionRefused)
     def refused(request: Request, error: DecisionRefused) -> JSONResponse:
         return answer(request, 409, f"Decision refused: {error}")
@@ -80,6 +85,10 @@ def add_error_handlers(app: FastAPI) -> None:
     def unexplained(request: Request, error: Unexplained) -> JSONResponse:
         log.error("unexplained online value for %s, trace %s", error, trace_id(request))
         return answer(request, 503, "The online values cannot be explained, so none were served")
+
+    @app.exception_handler(psycopg.errors.InvalidParameterValue)
+    def future(request: Request, _: Exception) -> JSONResponse:
+        return answer(request, 422, "That moment is in the future")
 
     @app.exception_handler(psycopg.Error)
     @app.exception_handler(PoolTimeout)

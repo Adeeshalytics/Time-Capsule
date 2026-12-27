@@ -12,6 +12,16 @@
         ],
         "features": "all",
         "receipts": null
+      },
+      "operator": {
+        "documents": [],
+        "features": [],
+        "receipts": "read"
+      },
+      "reviewer": {
+        "documents": [],
+        "features": [],
+        "receipts": "read"
       }
     },
     "apiVersion": "context/v1",
@@ -137,7 +147,7 @@
         "topic": "bank.transactions"
       }
     },
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   "features": {
     "avg_amount_30d": "d5904a0213992f87e41dd875e38c10b35f676dd681d8cedbc0e6a059ed3cb635",
@@ -145,7 +155,7 @@
     "new_device": "bae221234bc6706de6fe45e7e99e0eef6d7f10021748f8938592b0ef249cc86d",
     "txn_count_24h": "70352efc0b5bffd379d843693204100fcc2c636ec385f237f7f22b1ce71f782a"
   },
-  "hash": "7ed799fdfc6c7e7cf6c339dcdbaa4f6a8616285bed31f233cebb169fb0903d1c",
+  "hash": "e99add9d1ef6b5a4594faf53dd10e7b684d204e9fb3a3d61b1221b739b67079c",
   "name": "fraud-context",
-  "version": "1.0.0"
+  "version": "1.1.0"
 }

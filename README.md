@@ -8,7 +8,7 @@ The demo is a fraud-alert agent working on synthetic bank data. No bank is invol
 
 **Status:** early development.
 
-## Development
+## Try it
 
 Requires [uv](https://docs.astral.sh/uv/) and Docker.
 
@@ -16,8 +16,28 @@ Requires [uv](https://docs.astral.sh/uv/) and Docker.
 docker compose up --detach --wait
 uv sync
 uv run capsule init
+uv run capsule ingest samples before
+uv run capsule features
+uv run capsule serve
+```
+
+In a second terminal, decide the alerts, let the late data arrive, and look at one decision again:
+
+```sh
+uv run capsule agent run samples/answers.json
+uv run capsule ingest samples after
+uv run capsule explain case-1001
+```
+
+The agent uses fixed rules by default, so it gives the same answers every time. `--model` takes any
+LangChain chat model instead, such as `ollama:qwen3:4b`. Set `LANGSMITH_TRACING` or
+`OTEL_EXPORTER_OTLP_ENDPOINT` to trace it.
+
+## Development
+
+```sh
 uv run pytest -n auto -m "not kafka"
 ```
 
-`docker compose --profile full up --detach --wait` adds Kafka and the mock bank, which the remaining
-tests need. Ports can be moved with the `CAPSULE_*_PORT` variables in `compose.yaml`.
+`docker compose --profile full up --detach --wait` adds Kafka, the mock bank, Keycloak and
+lineage, which the remaining tests need. Ports can be moved with the `CAPSULE_*_PORT` variables in `compose.yaml`.

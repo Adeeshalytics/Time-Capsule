@@ -1,11 +1,11 @@
-# Generated from fraud-context 1.0.0. Do not edit.
+# Generated from fraud-context 1.1.0. Do not edit.
 from collections.abc import Mapping
 from dataclasses import dataclass
 from decimal import Decimal
 from typing import Any, Self
 
 CONTEXT_NAME = "fraud-context"
-CONTEXT_HASH = "7ed799fdfc6c7e7cf6c339dcdbaa4f6a8616285bed31f233cebb169fb0903d1c"
+CONTEXT_HASH = "e99add9d1ef6b5a4594faf53dd10e7b684d204e9fb3a3d61b1221b739b67079c"
 
 
 @dataclass(frozen=True)
