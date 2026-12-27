@@ -11,13 +11,14 @@ from psycopg_pool import ConnectionPool
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 from capsule.api.auth import Caller, Tokens, needs
-from capsule.api.errors import Problem, add_error_handlers, problem_response, trace_id
+from capsule.api.errors import Problem, add_error_handlers, refuse_size, trace_id
 from capsule.api.idempotency import once
 from capsule.api.limits import Limiter
 from capsule.database import Connection
 from capsule.definitions import Context, Lock
 from capsule.explain import explain, read_past
 from capsule.history import Fact
+from capsule.notices import NoticeKey, subscribe, unsubscribe
 from capsule.policies import Embedder, WordHashes, readable_documents
 from capsule.receipts import DecisionInput, Values, record_decision, serve
 from capsule.receipts.ledger import text
@@ -36,9 +37,13 @@ class Services:
     tokens: Tokens
     limiter: Limiter
     embedder: Embedder = field(default_factory=WordHashes)
+    notice_hosts: frozenset[str] = frozenset()
+    """Hosts that recall notices may be sent to."""
 
+    @property
+    def notice_key(self) -> NoticeKey:
+        return NoticeKey.from_secret(self.signer.key.private_bytes_raw())
 
-LARGEST_BODY = 64 * 1024
 
 type Label = Annotated[str, Field(min_length=1, max_length=200, pattern=r"^[^\x00]+$")]
 type Key = Annotated[
@@ -97,6 +102,12 @@ class ResolveRequest(_Body):
     reason: Annotated[str, Field(min_length=1, max_length=2000, pattern=r"^[^\x00]+$")]
 
 
+class SubscribeRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    url: Annotated[str, Field(min_length=1, max_length=2000, pattern=r"^[!-~]+$")]
+
+
 def create_app(services: Services) -> FastAPI:
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
@@ -113,12 +124,8 @@ def create_app(services: Services) -> FastAPI:
     async def show_trace(
         request: Request, call_next: Callable[[Request], Awaitable[Response]]
     ) -> Response:
-        if request.method == "POST":
-            size = request.headers.get("content-length", "")
-            if not size.isascii() or not size.isdigit():
-                return problem_response(request, 411, "Send a Content-Length")
-            if int(size) > LARGEST_BODY:
-                return problem_response(request, 413, "The request is too large")
+        if refused := refuse_size(request):
+            return refused
         with span(f"api {request.method}", request.headers, trace=trace_id(request)):
             response = await call_next(request)
         response.headers["X-Trace-Id"] = trace_id(request)
@@ -241,6 +248,21 @@ def create_app(services: Services) -> FastAPI:
             ],
         }
 
+    @app.get("/v1/cases/{case_id}/decisions")
+    def case_decisions(
+        case_id: Label,
+        _: Annotated[Caller, Depends(reader)],
+        connection: Annotated[Connection, Depends(database)],
+    ) -> dict[str, Any]:
+        """The decisions recorded for a case, newest first."""
+        with connection.cursor(row_factory=dict_row) as cursor:
+            found = cursor.execute(
+                "SELECT id AS decision_id, outcome, decided_at FROM decisions"
+                " WHERE case_id = %s ORDER BY decided_at DESC LIMIT 100",
+                [case_id],
+            ).fetchall()
+        return {"decisions": found}
+
     @app.post("/v1/context/as-of", status_code=201)
     def past_context(
         body: PastRequest,
@@ -346,6 +368,35 @@ def create_app(services: Services) -> FastAPI:
         request = {"review": str(review_id), **body.model_dump(mode="json")}
         status, answer = once(connection, caller.name, key, request, work)
         return JSONResponse(answer, status)
+
+    def subscriber(caller: Annotated[Caller, Depends(needs("notices:write"))]) -> Caller:
+        return reader(caller)
+
+    @app.post("/v1/subscriptions", status_code=201)
+    def start_notices(
+        body: SubscribeRequest,
+        caller: Annotated[Caller, Depends(subscriber)],
+        key: Key,
+        connection: Annotated[Connection, Depends(database)],
+    ) -> JSONResponse:
+        """Send signed notices to an address when a decision is questioned or reviewed."""
+
+        def work() -> tuple[int, dict[str, Any]]:
+            found = subscribe(connection, caller.name, body.url, services.notice_hosts)
+            return 201, {"subscription_id": str(found), "public_key": services.notice_key.public}
+
+        request = {"subscribe": body.model_dump()}
+        status, answer = once(connection, caller.name, key, request, work)
+        return JSONResponse(answer, status)
+
+    @app.delete("/v1/subscriptions/{subscription_id}", status_code=204)
+    def end_notices(
+        subscription_id: UUID,
+        caller: Annotated[Caller, Depends(subscriber)],
+        connection: Annotated[Connection, Depends(database)],
+    ) -> None:
+        if not unsubscribe(connection, caller.name, subscription_id):
+            raise Problem(404, "No such subscription")
 
     @app.get("/v1/quarantine")
     def held_records(

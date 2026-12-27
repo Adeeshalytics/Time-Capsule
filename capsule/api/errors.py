@@ -14,9 +14,11 @@ from psycopg_pool import PoolTimeout
 from starlette.exceptions import HTTPException
 
 from capsule.explain import NoSuchDecision
+from capsule.notices import AddressRefused
 from capsule.receipts import DecisionRefused, Unexplained, UnknownFeature
 from capsule.replay.reviews import AlreadyResolved, NoSuchReview
 
+LARGEST_BODY = 64 * 1024
 log = logging.getLogger(__name__)
 
 
@@ -52,6 +54,18 @@ def problem_response(
     return JSONResponse(body | more, status, headers=headers, media_type="application/problem+json")
 
 
+def refuse_size(request: Request) -> JSONResponse | None:
+    """The answer to a body that is too large, or whose size is not stated."""
+    if request.method != "POST":
+        return None
+    size = request.headers.get("content-length", "")
+    if not size.isascii() or not size.isdigit():
+        return problem_response(request, 411, "Send a Content-Length")
+    if int(size) > LARGEST_BODY:
+        return problem_response(request, 413, "The request is too large")
+    return None
+
+
 def add_error_handlers(app: FastAPI) -> None:
     answer = problem_response
 
@@ -70,6 +84,10 @@ def add_error_handlers(app: FastAPI) -> None:
             {"where": ".".join(map(str, e["loc"])), "problem": e["msg"]} for e in error.errors()
         ]
         return answer(request, 422, "The request is not valid", errors=errors)
+
+    @app.exception_handler(AddressRefused)
+    def address(request: Request, error: AddressRefused) -> JSONResponse:
+        return answer(request, 422, f"This address cannot be used: {error}")
 
     @app.exception_handler(UnknownFeature)
     def unknown(request: Request, error: UnknownFeature) -> JSONResponse:

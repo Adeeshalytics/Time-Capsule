@@ -40,6 +40,7 @@ def mask_logs(fields: Collection[str]) -> None:
         logging.basicConfig(
             level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s"
         )
+    logging.getLogger("httpx").setLevel(logging.WARNING)
     loggers = [root, *(logging.getLogger(name) for name in logging.root.manager.loggerDict)]
     for logger in loggers:
         for handler in logger.handlers:

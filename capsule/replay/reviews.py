@@ -8,6 +8,7 @@ from uuid import UUID
 from psycopg.rows import class_row
 
 from capsule.database import Connection
+from capsule.notices.queue import announce
 from capsule.receipts.ledger import add_entry, text
 from capsule.signing import Signer
 
@@ -89,4 +90,5 @@ def resolve(
             "INSERT INTO review_outcomes VALUES (%s, %s, %s, %s, %s)",
             [outcome_id, review_id, resolution, by, resolved_at],
         )
+        announce(connection, "decision.reviewed", review_id, resolution=resolution)
     return outcome_id
