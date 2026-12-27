@@ -32,7 +32,7 @@ def add_entry(
         "SELECT number, hash FROM ledger ORDER BY number DESC LIMIT 1"
     ).fetchone()
     number, previous_hash = (last[0] + 1, last[1]) if last else (1, START)
-    clock = connection.execute("SELECT clock_timestamp()").fetchone()
+    clock = connection.execute("SELECT tick()").fetchone()
     assert clock is not None
     entry_id = uuid4()
     body = make_body(entry_id, clock[0])

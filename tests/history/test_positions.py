@@ -14,7 +14,7 @@ pytestmark = pytest.mark.database
 
 
 def database_now(connection: Connection) -> datetime:
-    row = connection.execute("SELECT clock_timestamp()").fetchone()
+    row = connection.execute("SELECT store_now()").fetchone()
     assert row is not None
     moment: datetime = row[0]
     return moment
