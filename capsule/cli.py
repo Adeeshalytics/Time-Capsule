@@ -1,5 +1,6 @@
 import signal
 import threading
+from collections.abc import Callable
 from typing import Annotated
 from uuid import uuid4
 
@@ -12,11 +13,17 @@ from capsule.ingest.archive import ObjectArchive
 from capsule.ingest.bank import SOURCES
 from capsule.ingest.pipeline import Ingester
 from capsule.ingest.readers import FileReader, KafkaReader, kafka_consumer
+from capsule.quality.quarantine import CannotRelease, reject, release
 from capsule.settings import Keys, MissingKeys, kafka_servers, key_file, object_client
 
 app = typer.Typer(no_args_is_help=True, add_completion=False, pretty_exceptions_enable=False)
 ingest = typer.Typer(no_args_is_help=True, help="Store bank records.")
 app.add_typer(ingest, name="ingest")
+quarantine = typer.Typer(no_args_is_help=True, help="Review held records.")
+app.add_typer(quarantine, name="quarantine")
+
+type Person = Annotated[str, typer.Option(help="Who decided")]
+type Note = Annotated[str, typer.Option(help="Why")]
 
 
 @app.callback()
@@ -69,6 +76,58 @@ def stream() -> None:
             kafka_consumer(kafka_servers()), _ingester(connection), {s.topic: s for s in SOURCES}
         )
         reader.run(lambda: not stop.is_set())
+
+
+@quarantine.command("list")
+def list_held(limit: Annotated[int, typer.Option()] = 50) -> None:
+    """Show the oldest held records."""
+    with psycopg.connect(database_url(), autocommit=True) as connection:
+        rows = connection.execute(
+            "SELECT id, source, held_at, failed, detail FROM quarantine WHERE status = 'held'"
+            " ORDER BY held_at, id LIMIT %s",
+            [limit],
+        ).fetchall()
+    for held_id, source, held_at, failed, detail in rows:
+        typer.echo(f"{held_id:>6}  {held_at:%Y-%m-%d %H:%M}  {source:<13} {failed:<16} {detail}")
+    if not rows:
+        typer.echo("Nothing is held")
+
+
+@quarantine.command("release")
+def release_held(held_id: int, by: Person, note: Note) -> None:
+    """Add a held record to the history, learned now."""
+    keys = _keys()
+    with psycopg.connect(database_url(), autocommit=True) as connection:
+        fact_id = _decide(
+            lambda: release(
+                connection,
+                held_id,
+                sources={source.name: source for source in SOURCES},
+                by=by,
+                note=note,
+                run_id=uuid4(),
+                signer=keys.signer,
+            )
+        )
+    typer.echo(f"Released as fact {fact_id}")
+
+
+@quarantine.command("reject")
+def reject_held(held_id: int, by: Person, note: Note) -> None:
+    """Keep a held record out of the history for good."""
+    with psycopg.connect(database_url(), autocommit=True) as connection:
+        _decide(lambda: reject(connection, held_id, by=by, note=note))
+    typer.echo("Rejected")
+
+
+def _decide[T](action: Callable[[], T]) -> T:
+    try:
+        return action()
+    except KeyError as error:
+        typer.echo(f"No held record {error}", err=True)
+    except CannotRelease as error:
+        typer.echo(f"Not possible: {error}", err=True)
+    raise typer.Exit(1)
 
 
 def _ingester(connection: psycopg.Connection) -> Ingester:

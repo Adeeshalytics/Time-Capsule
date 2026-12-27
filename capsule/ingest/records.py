@@ -4,9 +4,11 @@ import json
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime
+from decimal import Decimal
 from typing import Any
 
 from capsule.history import NewFact
+from capsule.quality.checks import Check
 
 COMMON = frozenset({"customer_id", "revision", "withdrawn"})
 
@@ -19,6 +21,8 @@ class Source:
     event_time: str
     columns: frozenset[str]
     personal: frozenset[str] = frozenset()
+    checks: tuple[Check, ...] = ()
+    max_bad_rows: Decimal = Decimal("0.02")
 
     @property
     def allowed(self) -> frozenset[str]:
