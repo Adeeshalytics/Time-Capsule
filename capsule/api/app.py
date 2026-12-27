@@ -11,7 +11,7 @@ from psycopg_pool import ConnectionPool
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 from capsule.api.auth import Caller, Tokens, needs
-from capsule.api.errors import Problem, add_error_handlers, trace_id
+from capsule.api.errors import Problem, add_error_handlers, problem_response, trace_id
 from capsule.api.idempotency import once
 from capsule.api.limits import Limiter
 from capsule.database import Connection
@@ -37,6 +37,8 @@ class Services:
     limiter: Limiter
     embedder: Embedder = field(default_factory=WordHashes)
 
+
+LARGEST_BODY = 64 * 1024
 
 type Label = Annotated[str, Field(min_length=1, max_length=200, pattern=r"^[^\x00]+$")]
 type Key = Annotated[
@@ -111,6 +113,12 @@ def create_app(services: Services) -> FastAPI:
     async def show_trace(
         request: Request, call_next: Callable[[Request], Awaitable[Response]]
     ) -> Response:
+        if request.method == "POST":
+            size = request.headers.get("content-length", "")
+            if not size.isascii() or not size.isdigit():
+                return problem_response(request, 411, "Send a Content-Length")
+            if int(size) > LARGEST_BODY:
+                return problem_response(request, 413, "The request is too large")
         with span(f"api {request.method}", request.headers, trace=trace_id(request)):
             response = await call_next(request)
         response.headers["X-Trace-Id"] = trace_id(request)

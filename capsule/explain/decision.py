@@ -61,6 +61,8 @@ class Explanation:
     decided_at: datetime
     genuine: bool
     """Whether the decision and all its receipts still match their signatures."""
+    erased: bool
+    """Whether the customer's personal data was destroyed, so not everything can be shown."""
     known_up_to: int
     true_up_to: int
     features: list[FeatureAnswer]
@@ -110,6 +112,7 @@ def explain(connection: Connection, decision_id: UUID, verifier: Verifier) -> Ex
         agent_version=body["agent_version"],
         decided_at=decided_at,
         genuine=all(is_genuine(connection, entry, verifier) for entry in entries),
+        erased=_erased(connection, body["customer_id"]),
         known_up_to=known_up_to,
         true_up_to=true_up_to,
         features=[
@@ -135,6 +138,13 @@ def _passages(
         ShownPassage(document, version, section, content, str(passage_id) in citations)
         for passage_id, document, version, _, section, content in rows
     ]
+
+
+def _erased(connection: Connection, customer_id: str) -> bool:
+    row = connection.execute(
+        "SELECT destroyed_at IS NOT NULL FROM customer_keys WHERE customer_id = %s", [customer_id]
+    ).fetchone()
+    return bool(row and row[0])
 
 
 def _answer(

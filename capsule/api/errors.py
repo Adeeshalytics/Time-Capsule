@@ -36,23 +36,24 @@ def trace_id(request: Request) -> str:
     return str(request.state.trace_id)
 
 
+def problem_response(
+    request: Request,
+    status: int,
+    title: str,
+    headers: Mapping[str, str] | None = None,
+    **more: Any,
+) -> JSONResponse:
+    body = {
+        "type": "about:blank",
+        "title": title,
+        "status": status,
+        "trace_id": trace_id(request),
+    }
+    return JSONResponse(body | more, status, headers=headers, media_type="application/problem+json")
+
+
 def add_error_handlers(app: FastAPI) -> None:
-    def answer(
-        request: Request,
-        status: int,
-        title: str,
-        headers: Mapping[str, str] | None = None,
-        **more: Any,
-    ) -> JSONResponse:
-        body = {
-            "type": "about:blank",
-            "title": title,
-            "status": status,
-            "trace_id": trace_id(request),
-        }
-        return JSONResponse(
-            body | more, status, headers=headers, media_type="application/problem+json"
-        )
+    answer = problem_response
 
     @app.exception_handler(Problem)
     def problem(request: Request, error: Problem) -> JSONResponse:

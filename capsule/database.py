@@ -3,14 +3,24 @@ from importlib import resources
 from typing import Any
 
 import psycopg
+from psycopg.conninfo import make_conninfo
 
 DEFAULT_URL = "postgresql://capsule:capsule@127.0.0.1:5434/capsule"
+
+APP_ROLE = "capsule_app"
 
 type Connection = psycopg.Connection[Any]
 
 
 def database_url() -> str:
     return os.environ.get("CAPSULE_DATABASE_URL", DEFAULT_URL)
+
+
+def app_url(url: str | None = None) -> str:
+    """Connects without the right to change or remove history, for everything except setup."""
+    if separate := os.environ.get("CAPSULE_APP_DATABASE_URL"):
+        return separate
+    return make_conninfo(url or database_url(), options=f"-c role={APP_ROLE}")
 
 
 def migrate(connection: Connection) -> list[str]:
