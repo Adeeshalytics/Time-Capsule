@@ -3,451 +3,541 @@
     "caseId" : "case-1001",
     "customerId" : "C0001",
     "transactionId" : "T000013",
+    "amountLkr" : "89109.17",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1002",
     "customerId" : "C0002",
     "transactionId" : "T000028",
+    "amountLkr" : "44893.13",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1003",
     "customerId" : "C0003",
     "transactionId" : "T000037",
+    "amountLkr" : "79404.20",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1004",
     "customerId" : "C0004",
     "transactionId" : "T000047",
+    "amountLkr" : "88697.47",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1005",
     "customerId" : "C0005",
     "transactionId" : "T000058",
+    "amountLkr" : "27644.16",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1006",
     "customerId" : "C0006",
     "transactionId" : "T000073",
+    "amountLkr" : "69456.42",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1007",
     "customerId" : "C0007",
     "transactionId" : "T000087",
+    "amountLkr" : "83084.66",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1008",
     "customerId" : "C0008",
     "transactionId" : "T000099",
+    "amountLkr" : "24653.84",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1009",
     "customerId" : "C0009",
     "transactionId" : "T000110",
+    "amountLkr" : "49150.75",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1010",
     "customerId" : "C0010",
     "transactionId" : "T000124",
+    "amountLkr" : "42643.98",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1011",
     "customerId" : "C0011",
     "transactionId" : "T000138",
+    "amountLkr" : "72634.59",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1012",
     "customerId" : "C0012",
     "transactionId" : "T000149",
+    "amountLkr" : "77236.19",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1013",
     "customerId" : "C0013",
     "transactionId" : "T000162",
+    "amountLkr" : "84337.08",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1014",
     "customerId" : "C0014",
     "transactionId" : "T000175",
+    "amountLkr" : "86985.56",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1015",
     "customerId" : "C0015",
     "transactionId" : "T000188",
+    "amountLkr" : "62111.13",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1016",
     "customerId" : "C0016",
     "transactionId" : "T000202",
+    "amountLkr" : "25074.21",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1017",
     "customerId" : "C0017",
     "transactionId" : "T000214",
+    "amountLkr" : "64710.05",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1018",
     "customerId" : "C0018",
     "transactionId" : "T000224",
+    "amountLkr" : "61420.32",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1019",
     "customerId" : "C0019",
     "transactionId" : "T000236",
+    "amountLkr" : "48944.61",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1020",
     "customerId" : "C0020",
     "transactionId" : "T000248",
+    "amountLkr" : "79079.63",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1021",
     "customerId" : "C0021",
     "transactionId" : "T000258",
+    "amountLkr" : "63888.08",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1022",
     "customerId" : "C0022",
     "transactionId" : "T000274",
+    "amountLkr" : "29759.32",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1023",
     "customerId" : "C0023",
     "transactionId" : "T000284",
+    "amountLkr" : "54260.60",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1024",
     "customerId" : "C0024",
     "transactionId" : "T000297",
+    "amountLkr" : "68021.42",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1025",
     "customerId" : "C0025",
     "transactionId" : "T000309",
+    "amountLkr" : "31414.02",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1026",
     "customerId" : "C0026",
     "transactionId" : "T000323",
+    "amountLkr" : "66702.41",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1027",
     "customerId" : "C0027",
     "transactionId" : "T000338",
+    "amountLkr" : "24026.40",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1028",
     "customerId" : "C0028",
     "transactionId" : "T000349",
+    "amountLkr" : "83487.95",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1029",
     "customerId" : "C0029",
     "transactionId" : "T000363",
+    "amountLkr" : "87736.65",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1030",
     "customerId" : "C0030",
     "transactionId" : "T000378",
+    "amountLkr" : "45068.01",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1031",
     "customerId" : "C0031",
     "transactionId" : "T000388",
+    "amountLkr" : "59683.56",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1032",
     "customerId" : "C0032",
     "transactionId" : "T000398",
+    "amountLkr" : "61524.69",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1033",
     "customerId" : "C0033",
     "transactionId" : "T000413",
+    "amountLkr" : "36955.92",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1034",
     "customerId" : "C0034",
     "transactionId" : "T000428",
+    "amountLkr" : "54908.31",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1035",
     "customerId" : "C0035",
     "transactionId" : "T000440",
+    "amountLkr" : "20244.79",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1036",
     "customerId" : "C0036",
     "transactionId" : "T000452",
+    "amountLkr" : "46269.62",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1037",
     "customerId" : "C0037",
     "transactionId" : "T000468",
+    "amountLkr" : "88506.67",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1038",
     "customerId" : "C0038",
     "transactionId" : "T000480",
+    "amountLkr" : "70128.27",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1039",
     "customerId" : "C0039",
     "transactionId" : "T000494",
+    "amountLkr" : "72533.81",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1040",
     "customerId" : "C0040",
     "transactionId" : "T000504",
+    "amountLkr" : "85479.26",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1041",
     "customerId" : "C0041",
     "transactionId" : "T000518",
+    "amountLkr" : "75025.79",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1042",
     "customerId" : "C0042",
     "transactionId" : "T000534",
+    "amountLkr" : "46279.61",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1043",
     "customerId" : "C0043",
     "transactionId" : "T000547",
+    "amountLkr" : "72609.24",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1044",
     "customerId" : "C0044",
     "transactionId" : "T000563",
+    "amountLkr" : "87670.95",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1045",
     "customerId" : "C0045",
     "transactionId" : "T000575",
+    "amountLkr" : "40284.51",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1046",
     "customerId" : "C0046",
     "transactionId" : "T000587",
+    "amountLkr" : "28139.25",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1047",
     "customerId" : "C0047",
     "transactionId" : "T000597",
+    "amountLkr" : "63305.33",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1048",
     "customerId" : "C0048",
     "transactionId" : "T000608",
+    "amountLkr" : "74592.69",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1049",
     "customerId" : "C0049",
     "transactionId" : "T000621",
+    "amountLkr" : "81266.86",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1050",
     "customerId" : "C0050",
     "transactionId" : "T000635",
+    "amountLkr" : "35374.80",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1051",
     "customerId" : "C0051",
     "transactionId" : "T000647",
+    "amountLkr" : "52349.73",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1052",
     "customerId" : "C0052",
     "transactionId" : "T000663",
+    "amountLkr" : "83381.30",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1053",
     "customerId" : "C0053",
     "transactionId" : "T000673",
+    "amountLkr" : "62401.78",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1054",
     "customerId" : "C0054",
     "transactionId" : "T000682",
+    "amountLkr" : "89559.40",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1055",
     "customerId" : "C0055",
     "transactionId" : "T000696",
+    "amountLkr" : "84087.56",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1056",
     "customerId" : "C0056",
     "transactionId" : "T000706",
+    "amountLkr" : "84559.86",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1057",
     "customerId" : "C0057",
     "transactionId" : "T000718",
+    "amountLkr" : "42169.33",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1058",
     "customerId" : "C0058",
     "transactionId" : "T000731",
+    "amountLkr" : "29307.75",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1059",
     "customerId" : "C0059",
     "transactionId" : "T000743",
+    "amountLkr" : "45143.28",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1060",
     "customerId" : "C0060",
     "transactionId" : "T000755",
+    "amountLkr" : "66969.66",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1061",
     "customerId" : "C0061",
     "transactionId" : "T000769",
+    "amountLkr" : "51058.93",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1062",
     "customerId" : "C0062",
     "transactionId" : "T000782",
+    "amountLkr" : "50599.55",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1063",
     "customerId" : "C0063",
     "transactionId" : "T000795",
+    "amountLkr" : "57749.54",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1064",
     "customerId" : "C0064",
     "transactionId" : "T000808",
+    "amountLkr" : "83059.95",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1065",
     "customerId" : "C0065",
     "transactionId" : "T000817",
+    "amountLkr" : "39365.53",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1066",
     "customerId" : "C0066",
     "transactionId" : "T000826",
+    "amountLkr" : "37490.17",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1067",
     "customerId" : "C0067",
     "transactionId" : "T000835",
+    "amountLkr" : "85739.70",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1068",
     "customerId" : "C0068",
     "transactionId" : "T000845",
+    "amountLkr" : "49406.57",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1069",
     "customerId" : "C0069",
     "transactionId" : "T000854",
+    "amountLkr" : "62931.82",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1070",
     "customerId" : "C0070",
     "transactionId" : "T000866",
+    "amountLkr" : "85036.07",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1071",
     "customerId" : "C0071",
     "transactionId" : "T000881",
+    "amountLkr" : "42512.57",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1072",
     "customerId" : "C0072",
     "transactionId" : "T000896",
+    "amountLkr" : "20453.81",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1073",
     "customerId" : "C0073",
     "transactionId" : "T000912",
+    "amountLkr" : "46123.59",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1074",
     "customerId" : "C0074",
     "transactionId" : "T000922",
+    "amountLkr" : "79372.03",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1075",
     "customerId" : "C0075",
     "transactionId" : "T000935",
+    "amountLkr" : "21064.57",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1076",
     "customerId" : "C0076",
     "transactionId" : "T000951",
+    "amountLkr" : "28757.53",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1077",
     "customerId" : "C0077",
     "transactionId" : "T000963",
+    "amountLkr" : "33872.21",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1078",
     "customerId" : "C0078",
     "transactionId" : "T000975",
+    "amountLkr" : "25671.04",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1079",
     "customerId" : "C0079",
     "transactionId" : "T000987",
+    "amountLkr" : "25840.89",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1080",
     "customerId" : "C0080",
     "transactionId" : "T001000",
+    "amountLkr" : "62704.40",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1081",
     "customerId" : "C0081",
     "transactionId" : "T001016",
+    "amountLkr" : "76591.42",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1082",
     "customerId" : "C0082",
     "transactionId" : "T001027",
+    "amountLkr" : "52566.61",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1083",
     "customerId" : "C0083",
     "transactionId" : "T001041",
+    "amountLkr" : "75116.48",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1084",
     "customerId" : "C0084",
     "transactionId" : "T001053",
+    "amountLkr" : "45547.04",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1085",
     "customerId" : "C0085",
     "transactionId" : "T001069",
+    "amountLkr" : "70869.86",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1086",
     "customerId" : "C0086",
     "transactionId" : "T001085",
+    "amountLkr" : "44239.76",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1087",
     "customerId" : "C0087",
     "transactionId" : "T001101",
+    "amountLkr" : "81153.65",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1088",
     "customerId" : "C0088",
     "transactionId" : "T001112",
+    "amountLkr" : "53518.86",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1089",
     "customerId" : "C0089",
     "transactionId" : "T001124",
+    "amountLkr" : "82607.16",
     "raisedAt" : "2026-12-01T10:10:00Z"
   }, {
     "caseId" : "case-1090",
     "customerId" : "C0090",
     "transactionId" : "T001138",
+    "amountLkr" : "24753.17",
     "raisedAt" : "2026-12-01T10:10:00Z"
   } ],
   "answers" : {
@@ -698,7 +788,7 @@
       "source" : "transactions",
       "key" : "T000387",
       "revision" : 2,
-      "features" : [ "avg_amount_30d", "txn_count_24h" ]
+      "features" : [ "txn_count_24h", "avg_amount_30d" ]
     }, {
       "plant" : "WITHDRAWN_DUPLICATE",
       "caseId" : "case-1032",
@@ -706,7 +796,7 @@
       "source" : "transactions",
       "key" : "T000397",
       "revision" : 2,
-      "features" : [ "avg_amount_30d", "txn_count_24h" ]
+      "features" : [ "txn_count_24h", "avg_amount_30d" ]
     }, {
       "plant" : "WITHDRAWN_DUPLICATE",
       "caseId" : "case-1033",
@@ -714,7 +804,7 @@
       "source" : "transactions",
       "key" : "T000412",
       "revision" : 2,
-      "features" : [ "avg_amount_30d", "txn_count_24h" ]
+      "features" : [ "txn_count_24h", "avg_amount_30d" ]
     }, {
       "plant" : "WITHDRAWN_DUPLICATE",
       "caseId" : "case-1034",
@@ -722,7 +812,7 @@
       "source" : "transactions",
       "key" : "T000427",
       "revision" : 2,
-      "features" : [ "avg_amount_30d", "txn_count_24h" ]
+      "features" : [ "txn_count_24h", "avg_amount_30d" ]
     }, {
       "plant" : "WITHDRAWN_DUPLICATE",
       "caseId" : "case-1035",
@@ -730,7 +820,7 @@
       "source" : "transactions",
       "key" : "T000439",
       "revision" : 2,
-      "features" : [ "avg_amount_30d", "txn_count_24h" ]
+      "features" : [ "txn_count_24h", "avg_amount_30d" ]
     }, {
       "plant" : "WITHDRAWN_DUPLICATE",
       "caseId" : "case-1036",
@@ -738,7 +828,7 @@
       "source" : "transactions",
       "key" : "T000451",
       "revision" : 2,
-      "features" : [ "avg_amount_30d", "txn_count_24h" ]
+      "features" : [ "txn_count_24h", "avg_amount_30d" ]
     }, {
       "plant" : "WITHDRAWN_DUPLICATE",
       "caseId" : "case-1037",
@@ -746,7 +836,7 @@
       "source" : "transactions",
       "key" : "T000467",
       "revision" : 2,
-      "features" : [ "avg_amount_30d", "txn_count_24h" ]
+      "features" : [ "txn_count_24h", "avg_amount_30d" ]
     }, {
       "plant" : "WITHDRAWN_DUPLICATE",
       "caseId" : "case-1038",
@@ -754,7 +844,7 @@
       "source" : "transactions",
       "key" : "T000479",
       "revision" : 2,
-      "features" : [ "avg_amount_30d", "txn_count_24h" ]
+      "features" : [ "txn_count_24h", "avg_amount_30d" ]
     }, {
       "plant" : "WITHDRAWN_DUPLICATE",
       "caseId" : "case-1039",
@@ -762,7 +852,7 @@
       "source" : "transactions",
       "key" : "T000493",
       "revision" : 2,
-      "features" : [ "avg_amount_30d", "txn_count_24h" ]
+      "features" : [ "txn_count_24h", "avg_amount_30d" ]
     }, {
       "plant" : "WITHDRAWN_DUPLICATE",
       "caseId" : "case-1040",
@@ -770,7 +860,7 @@
       "source" : "transactions",
       "key" : "T000503",
       "revision" : 2,
-      "features" : [ "avg_amount_30d", "txn_count_24h" ]
+      "features" : [ "txn_count_24h", "avg_amount_30d" ]
     }, {
       "plant" : "LATE_FOREIGN_PAYMENT",
       "caseId" : "case-1041",
@@ -778,7 +868,7 @@
       "source" : "transactions",
       "key" : "T000519",
       "revision" : 1,
-      "features" : [ "countries_7d", "avg_amount_30d" ]
+      "features" : [ "avg_amount_30d", "countries_7d" ]
     }, {
       "plant" : "LATE_FOREIGN_PAYMENT",
       "caseId" : "case-1042",
@@ -786,7 +876,7 @@
       "source" : "transactions",
       "key" : "T000535",
       "revision" : 1,
-      "features" : [ "countries_7d", "avg_amount_30d" ]
+      "features" : [ "avg_amount_30d", "countries_7d" ]
     }, {
       "plant" : "LATE_FOREIGN_PAYMENT",
       "caseId" : "case-1043",
@@ -794,7 +884,7 @@
       "source" : "transactions",
       "key" : "T000548",
       "revision" : 1,
-      "features" : [ "countries_7d", "avg_amount_30d" ]
+      "features" : [ "avg_amount_30d", "countries_7d" ]
     }, {
       "plant" : "LATE_FOREIGN_PAYMENT",
       "caseId" : "case-1044",
@@ -802,7 +892,7 @@
       "source" : "transactions",
       "key" : "T000564",
       "revision" : 1,
-      "features" : [ "countries_7d", "avg_amount_30d" ]
+      "features" : [ "avg_amount_30d", "countries_7d" ]
     }, {
       "plant" : "LATE_FOREIGN_PAYMENT",
       "caseId" : "case-1045",
@@ -810,7 +900,7 @@
       "source" : "transactions",
       "key" : "T000576",
       "revision" : 1,
-      "features" : [ "countries_7d", "avg_amount_30d" ]
+      "features" : [ "avg_amount_30d", "countries_7d" ]
     }, {
       "plant" : "LATE_FOREIGN_PAYMENT",
       "caseId" : "case-1046",
@@ -818,7 +908,7 @@
       "source" : "transactions",
       "key" : "T000588",
       "revision" : 1,
-      "features" : [ "countries_7d", "avg_amount_30d" ]
+      "features" : [ "avg_amount_30d", "countries_7d" ]
     }, {
       "plant" : "LATE_FOREIGN_PAYMENT",
       "caseId" : "case-1047",
@@ -826,7 +916,7 @@
       "source" : "transactions",
       "key" : "T000598",
       "revision" : 1,
-      "features" : [ "countries_7d", "avg_amount_30d" ]
+      "features" : [ "avg_amount_30d", "countries_7d" ]
     }, {
       "plant" : "LATE_FOREIGN_PAYMENT",
       "caseId" : "case-1048",
@@ -834,7 +924,7 @@
       "source" : "transactions",
       "key" : "T000609",
       "revision" : 1,
-      "features" : [ "countries_7d", "avg_amount_30d" ]
+      "features" : [ "avg_amount_30d", "countries_7d" ]
     }, {
       "plant" : "LATE_FOREIGN_PAYMENT",
       "caseId" : "case-1049",
@@ -842,7 +932,7 @@
       "source" : "transactions",
       "key" : "T000622",
       "revision" : 1,
-      "features" : [ "countries_7d", "avg_amount_30d" ]
+      "features" : [ "avg_amount_30d", "countries_7d" ]
     }, {
       "plant" : "LATE_FOREIGN_PAYMENT",
       "caseId" : "case-1050",
@@ -850,7 +940,7 @@
       "source" : "transactions",
       "key" : "T000636",
       "revision" : 1,
-      "features" : [ "countries_7d", "avg_amount_30d" ]
+      "features" : [ "avg_amount_30d", "countries_7d" ]
     }, {
       "plant" : "MOVED_TO_ANOTHER_CUSTOMER",
       "caseId" : "case-1051",
@@ -858,7 +948,7 @@
       "source" : "transactions",
       "key" : "T000646",
       "revision" : 2,
-      "features" : [ "avg_amount_30d", "txn_count_24h" ]
+      "features" : [ "txn_count_24h", "avg_amount_30d" ]
     }, {
       "plant" : "MOVED_TO_ANOTHER_CUSTOMER",
       "caseId" : "case-1052",
@@ -866,7 +956,7 @@
       "source" : "transactions",
       "key" : "T000662",
       "revision" : 2,
-      "features" : [ "avg_amount_30d", "txn_count_24h" ]
+      "features" : [ "txn_count_24h", "avg_amount_30d" ]
     }, {
       "plant" : "MOVED_TO_ANOTHER_CUSTOMER",
       "caseId" : "case-1053",
@@ -874,7 +964,7 @@
       "source" : "transactions",
       "key" : "T000672",
       "revision" : 2,
-      "features" : [ "avg_amount_30d", "txn_count_24h" ]
+      "features" : [ "txn_count_24h", "avg_amount_30d" ]
     }, {
       "plant" : "MOVED_TO_ANOTHER_CUSTOMER",
       "caseId" : "case-1054",
@@ -882,7 +972,7 @@
       "source" : "transactions",
       "key" : "T000681",
       "revision" : 2,
-      "features" : [ "avg_amount_30d", "txn_count_24h" ]
+      "features" : [ "txn_count_24h", "avg_amount_30d" ]
     }, {
       "plant" : "MOVED_TO_ANOTHER_CUSTOMER",
       "caseId" : "case-1055",
@@ -890,7 +980,7 @@
       "source" : "transactions",
       "key" : "T000695",
       "revision" : 2,
-      "features" : [ "avg_amount_30d", "txn_count_24h" ]
+      "features" : [ "txn_count_24h", "avg_amount_30d" ]
     }, {
       "plant" : "MOVED_TO_ANOTHER_CUSTOMER",
       "caseId" : "case-1056",
@@ -898,7 +988,7 @@
       "source" : "transactions",
       "key" : "T000705",
       "revision" : 2,
-      "features" : [ "avg_amount_30d", "txn_count_24h" ]
+      "features" : [ "txn_count_24h", "avg_amount_30d" ]
     }, {
       "plant" : "MOVED_TO_ANOTHER_CUSTOMER",
       "caseId" : "case-1057",
@@ -906,7 +996,7 @@
       "source" : "transactions",
       "key" : "T000717",
       "revision" : 2,
-      "features" : [ "avg_amount_30d", "txn_count_24h" ]
+      "features" : [ "txn_count_24h", "avg_amount_30d" ]
     }, {
       "plant" : "MOVED_TO_ANOTHER_CUSTOMER",
       "caseId" : "case-1058",
@@ -914,7 +1004,7 @@
       "source" : "transactions",
       "key" : "T000730",
       "revision" : 2,
-      "features" : [ "avg_amount_30d", "txn_count_24h" ]
+      "features" : [ "txn_count_24h", "avg_amount_30d" ]
     }, {
       "plant" : "MOVED_TO_ANOTHER_CUSTOMER",
       "caseId" : "case-1059",
@@ -922,7 +1012,7 @@
       "source" : "transactions",
       "key" : "T000742",
       "revision" : 2,
-      "features" : [ "avg_amount_30d", "txn_count_24h" ]
+      "features" : [ "txn_count_24h", "avg_amount_30d" ]
     }, {
       "plant" : "MOVED_TO_ANOTHER_CUSTOMER",
       "caseId" : "case-1060",
@@ -930,7 +1020,7 @@
       "source" : "transactions",
       "key" : "T000754",
       "revision" : 2,
-      "features" : [ "avg_amount_30d", "txn_count_24h" ]
+      "features" : [ "txn_count_24h", "avg_amount_30d" ]
     }, {
       "plant" : "CORRECTED_MERCHANT",
       "caseId" : "case-1061",

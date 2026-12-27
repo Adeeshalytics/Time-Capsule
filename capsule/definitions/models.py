@@ -200,6 +200,9 @@ class Context(_Strict):
         access = self.access.get(caller, Access())
         return frozenset(self.features if access.features == "all" else access.features)
 
+    def reads_receipts(self, caller: str) -> bool:
+        return self.access.get(caller, Access()).receipts == "read"
+
     def ingest_sources(self) -> list[Source]:
         return [
             Source(

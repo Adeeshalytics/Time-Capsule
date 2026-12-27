@@ -1,6 +1,6 @@
 apiVersion: context/v1
 name: fraud-context
-version: 1.0.0
+version: 1.1.0
 entity: customer_id
 
 sources:
@@ -40,5 +40,7 @@ documents:
 access:
   fraud-agent: {features: all, documents: [fraud-policy]}
   auditor: {receipts: read}
+  reviewer: {receipts: read}
+  operator: {receipts: read}
 
 personal_data: [name, phone, account_number]

@@ -1,23 +1,26 @@
 from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
 from contextlib import asynccontextmanager
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from fastapi import Depends, FastAPI, Header, Request, Response
 from fastapi.responses import JSONResponse
 from psycopg_pool import ConnectionPool
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 from capsule.api.auth import Caller, Tokens, needs
-from capsule.api.errors import add_error_handlers, trace_id
+from capsule.api.errors import Problem, add_error_handlers, trace_id
 from capsule.api.idempotency import once
 from capsule.api.limits import Limiter
 from capsule.database import Connection
 from capsule.definitions import Context, Lock
+from capsule.explain import explain, read_past
+from capsule.history import Fact
 from capsule.receipts import DecisionInput, Item, Values, record_decision, serve
 from capsule.receipts.ledger import text
 from capsule.signing import Signer
+from capsule.tracing import span
 
 
 @dataclass(frozen=True)
@@ -57,6 +60,16 @@ class DecisionRequest(_Body):
     model: Label
     prompt_hash: Label
     code_version: Label
+    inputs: Annotated[dict[Label, Label], Field(max_length=50)] = {}
+    recommended: Literal["cleared", "escalated", "blocked"] | None = None
+
+
+class PastRequest(_Body):
+    customer_id: Label
+    happened_before: AwareDatetime
+    known_at: AwareDatetime | None = None
+    """When to stand. The default is the same moment as `happened_before`."""
+    features: Annotated[list[Label], Field(min_length=1, max_length=200)] | None = None
 
 
 def create_app(services: Services) -> FastAPI:
@@ -75,7 +88,8 @@ def create_app(services: Services) -> FastAPI:
     async def show_trace(
         request: Request, call_next: Callable[[Request], Awaitable[Response]]
     ) -> Response:
-        response = await call_next(request)
+        with span(f"api {request.method}", request.headers, trace=trace_id(request)):
+            response = await call_next(request)
         response.headers["X-Trace-Id"] = trace_id(request)
         response.headers["Cache-Control"] = "no-store"
         return response
@@ -154,7 +168,66 @@ def create_app(services: Services) -> FastAPI:
         status, answer = once(connection, caller.name, key, request, work)
         return JSONResponse(answer, status)
 
+    def reader(caller: Annotated[Caller, Depends(needs("receipts:read"))]) -> Caller:
+        """A caller that both the sign-in service and the context file let read receipts."""
+        if not services.context.reads_receipts(caller.name):
+            raise Problem(403, "This caller may not read receipts")
+        return caller
+
+    @app.get("/v1/decisions/{decision_id}/explain")
+    def explain_decision(
+        decision_id: UUID,
+        _: Annotated[Caller, Depends(reader)],
+        connection: Annotated[Connection, Depends(database)],
+    ) -> dict[str, Any]:
+        """What the agent was given, what was known, and what was true."""
+        found = explain(connection, decision_id, services.signer.verifier)
+        return {
+            **{k: v for k, v in asdict(found).items() if k != "features"},
+            "features": [
+                {**asdict(f), "facts": [_fact(fact) for fact in f.facts]} for f in found.features
+            ],
+        }
+
+    @app.post("/v1/context/as-of", status_code=201)
+    def past_context(
+        body: PastRequest,
+        caller: Annotated[Caller, Depends(reader)],
+        key: Key,
+        connection: Annotated[Connection, Depends(database)],
+    ) -> JSONResponse:
+        """Read context at any past moment. A decision cannot be based on this."""
+
+        def work() -> tuple[int, dict[str, Any]]:
+            reading_id, values = read_past(
+                connection,
+                services.context,
+                services.signer,
+                caller=caller.name,
+                customer_id=body.customer_id,
+                happened_before=body.happened_before,
+                known_at=body.known_at or body.happened_before,
+                features=body.features,
+            )
+            return 201, {"reading_id": str(reading_id), "features": values}
+
+        request = {"past": body.model_dump(mode="json"), "definition": context_hash}
+        status, answer = once(connection, caller.name, key, request, work)
+        return JSONResponse(answer, status)
+
     return app
+
+
+def _fact(fact: Fact) -> dict[str, Any]:
+    """Where a fact came from and when, without its contents."""
+    return {
+        "fact_id": fact.fact_id,
+        "kind": fact.kind,
+        "source_key": fact.source_key,
+        "revision": fact.revision,
+        "happened_at": fact.happened_at,
+        "learned_at": fact.learned_at,
+    }
 
 
 def _typed(context: Context, item: Item) -> int | str | bool | None:
