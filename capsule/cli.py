@@ -418,6 +418,26 @@ def revoke_policy(caller: str, document: str) -> None:
     typer.echo("Access removed" if done else "There was no access to remove")
 
 
+@review.command("open")
+def open_screen(
+    api: Api = API,
+    caller: str = "reviewer",
+    show: Annotated[bool, typer.Option(help="Open the browser")] = True,
+) -> None:
+    """Open the review screen, signed in for an hour."""
+    from capsule.api.main import local_tokens
+
+    scopes = ["receipts:read", "reviews:write"]
+    issued = local_tokens(_keys()).issue(caller, scopes, timedelta(hours=1))
+    # Browsers never send the part after `#`, so the token stays out of server logs.
+    address = f"{api}/review/#token={issued}"
+    if show:
+        typer.launch(address)
+        typer.echo("Opened the review screen in your browser")
+    else:
+        typer.echo(address)
+
+
 @review.command("list")
 def list_reviews() -> None:
     """Show decisions that wait for a person."""
