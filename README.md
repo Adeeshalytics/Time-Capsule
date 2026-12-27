@@ -40,6 +40,28 @@ uv run capsule review list
 uv run capsule verify
 ```
 
+Ask about a case in plain words. Every answer cites the signed receipt it came from:
+
+```bash
+uv run capsule auditor ask "why was case 1001 cleared?"
+```
+
+`capsule auditor serve` answers other agents over A2A, and `capsule auditor tools` offers the same
+records as read-only MCP tools.
+
+### Recall notices
+
+Systems that act on decisions can register with `POST /v1/subscriptions`. They get a signed notice
+when a correction puts a decision in question, and another when a person has reviewed it.
+`capsule worker` sends them, but only to hosts listed in `CAPSULE_NOTICE_HOSTS`. Receivers check
+each one with the public key from their subscription:
+
+```python
+from capsule.notices import check_notice
+
+notice_id = check_notice(public_key, request.headers, body)
+```
+
 A replay first runs each decision again with the original facts. Only if that repeats the original
 decision every time is it run with the corrected facts, and only a changed decision goes to review.
 

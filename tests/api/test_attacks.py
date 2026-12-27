@@ -12,8 +12,9 @@ import pytest
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 from fastapi.testclient import TestClient
 
-from capsule.api.app import LARGEST_BODY, Services, create_app
+from capsule.api.app import Services, create_app
 from capsule.api.auth import AUDIENCE, SCOPES
+from capsule.api.errors import LARGEST_BODY
 from capsule.database import Connection, app_url
 from tests.api.helpers import TOKENS, ask, decision, headers
 from tests.features.helpers import CONTEXT
@@ -32,12 +33,16 @@ SCOPE = {
     "/v1/reviews": "reviews:write",
     "/v1/reviews/{review_id}/resolve": "reviews:write",
     "/v1/quarantine": "quarantine:read",
+    "/v1/cases/{case_id}/decisions": "receipts:read",
+    "/v1/subscriptions": "notices:write",
+    "/v1/subscriptions/{subscription_id}": "notices:write",
 }
 BODIES: dict[str, dict[str, Any]] = {
     "/v1/context": {"case_id": "a", "step": "a", "customer_id": "c1", "policy_question": "a"},
     "/v1/decisions": decision(ID),
     "/v1/context/as-of": {"customer_id": "c1", "happened_before": "2026-01-01T00:00:00Z"},
     "/v1/impact": {"change": "a"},
+    "/v1/subscriptions": {"url": "https://receiver.example/notices"},
     "/v1/replays": {"impact_run_id": ID},
     "/v1/reviews/{review_id}/resolve": {"resolution": "accepted", "by": "a", "reason": "a"},
 }
@@ -54,7 +59,7 @@ ENDPOINTS = endpoints()
 
 def send(client: TestClient, method: str, path: str, sent: dict[str, str], body: Any = None) -> Any:
     filled = path
-    for name in ("decision_id", "job_id", "review_id"):
+    for name in ("decision_id", "job_id", "review_id", "case_id", "subscription_id"):
         filled = filled.replace(f"{{{name}}}", ID)
     content = BODIES.get(path) if body is None else body
     return client.request(method, filled, headers=sent, json=content if method == "POST" else None)

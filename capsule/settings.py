@@ -73,6 +73,12 @@ def generated_folder() -> Path:
     return Path(os.environ.get("CAPSULE_GENERATED", "generated"))
 
 
+def notice_hosts() -> frozenset[str]:
+    """Hosts, or `host:port`, that recall notices may be sent to."""
+    listed = os.environ.get("CAPSULE_NOTICE_HOSTS", "").split(",")
+    return frozenset(host.strip().lower() for host in listed if host.strip())
+
+
 def lineage_url() -> str | None:
     return os.environ.get("OPENLINEAGE_URL")
 

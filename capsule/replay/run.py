@@ -15,6 +15,7 @@ from capsule.agents.model import Alert, Model
 from capsule.database import Connection
 from capsule.definitions.models import Feature
 from capsule.impact.find import POLICY
+from capsule.notices.queue import announce
 from capsule.policies import Embedder, WordHashes, search
 from capsule.receipts.ledger import is_genuine
 from capsule.receipts.serve import typed
@@ -285,7 +286,9 @@ def _save(connection: Connection, run_id: UUID, replay: Replay) -> None:
         ).fetchone()
         assert row is not None
         if replay.result == "changed":
-            connection.execute(
-                "INSERT INTO reviews (replay_id, decision_id) VALUES (%s, %s)",
+            review = connection.execute(
+                "INSERT INTO reviews (replay_id, decision_id) VALUES (%s, %s) RETURNING id",
                 [row[0], replay.decision_id],
-            )
+            ).fetchone()
+            assert review is not None
+            announce(connection, "decision.questioned", review[0])
