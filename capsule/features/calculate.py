@@ -122,7 +122,7 @@ def calculate(
 def refresh(connection: Connection, context: Context) -> list[FeatureValue]:
     """Recalculate for customers with new facts, and for those whose values are ageing."""
     hashes = register(connection, context)
-    clock = connection.execute("SELECT clock_timestamp()").fetchone()
+    clock = connection.execute("SELECT store_now()").fetchone()
     assert clock is not None
     now: datetime = clock[0]
     known = position_at(connection, now)
