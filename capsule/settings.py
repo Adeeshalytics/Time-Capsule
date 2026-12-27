@@ -66,6 +66,14 @@ def key_file() -> Path:
     return Path(os.environ.get("CAPSULE_KEY_FILE", ".capsule/keys.json"))
 
 
+def context_file() -> Path:
+    return Path(os.environ.get("CAPSULE_CONTEXT", "contexts/fraud.yaml"))
+
+
+def generated_folder() -> Path:
+    return Path(os.environ.get("CAPSULE_GENERATED", "generated"))
+
+
 def kafka_servers() -> str:
     return os.environ.get("CAPSULE_KAFKA_SERVERS", "127.0.0.1:9094")
 

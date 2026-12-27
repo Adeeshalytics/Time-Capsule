@@ -5,6 +5,9 @@ description = "Proves what an AI agent knew when it made a decision, and finds t
 readme = "README.md"
 requires-python = ">=3.12,<3.14"
 dependencies = [
+    "jinja2>=3.1,<4",
+    "pydantic>=2.12,<3",
+    "pyyaml>=6,<7",
     "typer>=0.20,<1",
     "boto3>=1.45.8,<2",
     "confluent-kafka>=2.16.2,<3",
@@ -24,8 +27,9 @@ dev = [
     "pytest==9.2.0",
     "pytest-xdist>=3.8,<4",
     "ruff==0.17.8",
+    "types-pyyaml>=6,<7",
 ]
-experiments = ["feast==0.69.0"]
+experiments = ["feast[postgres]==0.69.0"]
 
 [tool.uv]
 default-groups = ["dev", "experiments"]
@@ -50,6 +54,8 @@ addopts = "--strict-markers"
 
 [tool.ruff]
 line-length = 100
+
+extend-exclude = ["generated"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
