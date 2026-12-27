@@ -211,6 +211,29 @@ def explain(case: Annotated[str, typer.Argument(help="A case or decision ID")]) 
 
 
 @app.command()
+def impact(
+    change: Annotated[str, typer.Argument(help="A batch, ingestion run or fact ID")],
+) -> None:
+    """Find every past decision that new or corrected data affects."""
+    from capsule.impact import UnknownChange, of_facts, positions_of
+
+    with psycopg.connect(database_url(), autocommit=True) as connection:
+        try:
+            found = of_facts(connection, positions_of(connection, change))
+        except UnknownChange as error:
+            typer.echo(f"No facts from {change}", err=True)
+            raise typer.Exit(1) from error
+    for effect in found.effects:
+        typer.echo(
+            f"{effect.case_id}  {effect.feature:<15} {effect.before or 'unknown':>10} ->"
+            f" {effect.after or 'unknown':<10} {effect.cause}"
+        )
+    typer.echo(f"{found.considered} decisions could be affected")
+    typer.echo(f"{len(found.decisions)} have a value that changes")
+    typer.echo(f"Impact run {found.run_id}")
+
+
+@app.command()
 def verify(
     anchors: Annotated[bool, typer.Option(help="Also compare with the locked anchors")] = True,
 ) -> None:
@@ -276,11 +299,12 @@ def samples(
     with psycopg.connect(database_url(), autocommit=True) as connection:
         sources = _context().ingest_sources()
         try:
-            added = load_phase(connection, _ingester(connection), sources, folder, phase)
+            ingester = _ingester(connection)
+            added = load_phase(connection, ingester, sources, folder, phase)
         except NotLoaded as error:
             typer.echo(str(error), err=True)
             raise typer.Exit(1) from error
-    typer.echo(f"{added} facts added")
+    typer.echo(f"{added} facts added by run {ingester.run_id}")
 
 
 @ingest.command()
