@@ -53,6 +53,22 @@ class Item:
     known_up_to: int | None = None
     calculated_at: str | None = None
 
+    def typed(self, context: Context) -> int | str | bool | None:
+        """The value as an agent sees it. Decimals stay text, so nothing is rounded."""
+        return typed(self.value, context.features[self.name].value_type)
+
+
+def typed(value: str | None, value_type: str) -> int | str | bool | None:
+    if value is None:
+        return None
+    match value_type:
+        case "integer":
+            return int(value)
+        case "boolean":
+            return value == "true"
+        case _:
+            return value
+
 
 @dataclass(frozen=True)
 class Receipt:
