@@ -11,13 +11,12 @@ import pytest
 
 from capsule.database import Connection
 from capsule.history import verify_facts
-from capsule.ingest.bank import SOURCES
 from capsule.ingest.pipeline import Ingester
 from capsule.ingest.readers import FileReader, KafkaReader, kafka_consumer
 from capsule.privacy import Vault
 from capsule.settings import kafka_servers, object_client
 from capsule.signing import Signer
-from tests.ingest.helpers import MemoryArchive
+from tests.ingest.helpers import SOURCES, MemoryArchive
 
 pytestmark = [
     pytest.mark.database,

@@ -1,0 +1,32 @@
+# Generated from {{ context.name }} {{ context.version }}. Do not edit.
+from collections.abc import Mapping
+from dataclasses import dataclass
+{% if features | selectattr("1.value_type", "equalto", "decimal") | list %}
+from decimal import Decimal
+{% endif %}
+from typing import Any, Self
+
+CONTEXT_NAME = "{{ context.name }}"
+CONTEXT_HASH = "{{ lock.hash }}"
+
+
+@dataclass(frozen=True)
+class {{ class_name }}:
+    """Facts for one customer. None means missing or too old, never zero."""
+
+{% for name, feature in features %}
+    {{ name }}: {{ python_types[feature.value_type] }} | None
+    """{{ describe(name, feature) }}."""
+{% endfor %}
+
+    @classmethod
+    def from_features(cls, values: Mapping[str, Any]) -> Self:
+        return cls(
+{% for name, feature in features %}
+{% if feature.value_type == "decimal" %}
+            {{ name }}=None if values.get("{{ name }}") is None else Decimal(values["{{ name }}"]),
+{% else %}
+            {{ name }}=values.get("{{ name }}"),
+{% endif %}
+{% endfor %}
+        )

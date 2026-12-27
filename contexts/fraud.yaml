@@ -1,0 +1,44 @@
+apiVersion: context/v1
+name: fraud-context
+version: 1.0.0
+entity: customer_id
+
+sources:
+  customers:
+    topic: bank.customers
+    key: profile_id
+    event_time: updated_at
+    columns: {name: text, phone: text, account_number: text, segment: text}
+  transactions:
+    topic: bank.transactions
+    key: transaction_id
+    event_time: occurred_at
+    columns: {amount: decimal, currency: text, amount_lkr: decimal, country: text, merchant: text}
+    checks:
+      - {column: amount, rule: greater_than, value: 0}
+      - {column: currency, rule: in, values: [LKR, USD, EUR]}
+      - {column: amount_lkr, rule: greater_than, value: 0}
+      - {column: country, rule: present}
+    max_bad_rows: 2%
+  devices:
+    topic: bank.devices
+    key: device_event_id
+    event_time: seen_at
+    columns: {device_id: text}
+    checks:
+      - {column: device_id, rule: present}
+
+features:
+  txn_count_24h: {from: transactions, compute: count, window: 24h, max_age: 15m}
+  avg_amount_30d: {from: transactions, compute: avg, column: amount_lkr, window: 30d, max_age: 1d}
+  countries_7d: {from: transactions, compute: count_distinct, column: country, window: 7d, max_age: 1d}
+  new_device: {from: devices, compute: first_seen_within, column: device_id, window: 24h, max_age: 15m}
+
+documents:
+  fraud-policy: {path: policies/, top_k: 5}
+
+access:
+  fraud-agent: {features: all, documents: [fraud-policy]}
+  auditor: {receipts: read}
+
+personal_data: [name, phone, account_number]
