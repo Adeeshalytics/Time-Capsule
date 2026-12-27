@@ -1,0 +1,71 @@
+[
+  {
+    "name": "get_fraud_context_for_fraud_agent",
+    "description": "Get governed facts about one customer for one case. Every call is recorded in a signed receipt. A null value is missing or too old; never treat it as zero.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "customer_id": {
+          "type": "string"
+        },
+        "case_id": {
+          "type": "string"
+        },
+        "step": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "customer_id",
+        "case_id",
+        "step"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "receipt_id": {
+          "type": "string"
+        },
+        "features": {
+          "type": "object",
+          "properties": {
+            "avg_amount_30d": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Average amount_lkr of transactions in the last 30d"
+            },
+            "countries_7d": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "description": "Number of different country values in transactions in the last 7d"
+            },
+            "new_device": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "description": "Whether any device_id in devices was first seen in the last 1d"
+            },
+            "txn_count_24h": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "description": "Number of transactions in the last 1d"
+            }
+          }
+        }
+      },
+      "required": [
+        "receipt_id",
+        "features"
+      ]
+    }
+  }
+]

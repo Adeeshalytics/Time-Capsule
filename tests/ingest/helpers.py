@@ -1,9 +1,14 @@
 import hashlib
 import json
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
+from capsule.definitions import load
 from capsule.ingest.records import Message, Source
+
+ROOT = Path(__file__).parents[2]
+SOURCES = load(ROOT / "contexts" / "fraud.yaml").ingest_sources()
 
 CUSTOMERS = Source(
     name="customers",

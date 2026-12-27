@@ -23,6 +23,18 @@ jobs:
       - run: uv run --no-sync ruff check .
       - run: uv run --no-sync ruff format --check .
       - run: uv run --no-sync mypy
+      - run: uv run --no-sync capsule build --check
+      - name: Block breaking definition changes
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch --quiet --depth 1 origin "$BASE"
+          if git show "FETCH_HEAD:generated/context.lock.json" > "$RUNNER_TEMP/old.lock.json" 2> /dev/null; then
+            uv run --no-sync capsule diff "$RUNNER_TEMP/old.lock.json"
+          else
+            echo "The base branch has no lock file yet"
+          fi
+        env:
+          BASE: ${{ github.base_ref }}
 
   test:
     runs-on: ubuntu-latest

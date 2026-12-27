@@ -1,0 +1,43 @@
+# Generated from {{ context.name }} {{ context.version }}. Do not edit.
+from datetime import timedelta
+
+from feast import Entity, FeatureView, Field, ValueType
+from feast.infra.offline_stores.contrib.postgres_offline_store.postgres_source import (
+    PostgreSQLSource,
+)
+from feast.types import {{ feast_imports | join(", ") }}
+
+customer = Entity(
+    name="customer", join_keys=["{{ context.entity }}"], value_type=ValueType.STRING
+)
+{% for name, feature in features %}
+
+{{ name }} = FeatureView(
+    name="{{ name }}_v{{ feature.version }}",
+    description="{{ describe(name, feature) }}",
+    entities=[customer],
+    ttl=timedelta(minutes={{ (feature.max_age.total_seconds() // 60) | int }}),
+    schema=[
+        Field(name="value", dtype={{ feast_types[feature.value_type] }}),
+        Field(name="feature_value_id", dtype=String),
+    ],
+    source=PostgreSQLSource(
+        name="{{ name }}_v{{ feature.version }}_source",
+        query="""
+            SELECT customer_id, value::{{ {"integer": "bigint", "decimal": "text", "boolean": "boolean"}[feature.value_type] }} AS value, id::text AS feature_value_id,
+                   happened_before, calculated_at
+            FROM feature_values
+            WHERE feature = '{{ name }}' AND definition_hash = '{{ lock.features[name] }}'
+        """,
+        timestamp_field="happened_before",
+        created_timestamp_column="calculated_at",
+    ),
+    tags={"definition": "{{ lock.features[name] }}"},
+)
+{% endfor %}
+
+FEATURE_VIEWS = [
+{% for name, feature in features %}
+    {{ name }},
+{% endfor %}
+]

@@ -1,6 +1,7 @@
 import signal
 import threading
 from collections.abc import Callable
+from pathlib import Path
 from typing import Annotated
 from uuid import uuid4
 
@@ -8,13 +9,22 @@ import psycopg
 import typer
 
 from capsule.database import database_url, migrate
+from capsule.definitions import Context, Lock, Verdict, compare, load
+from capsule.generate import stale, write
 from capsule.history import verify_facts
 from capsule.ingest.archive import ObjectArchive
-from capsule.ingest.bank import SOURCES
 from capsule.ingest.pipeline import Ingester
 from capsule.ingest.readers import FileReader, KafkaReader, kafka_consumer
 from capsule.quality.quarantine import CannotRelease, reject, release
-from capsule.settings import Keys, MissingKeys, kafka_servers, key_file, object_client
+from capsule.settings import (
+    Keys,
+    MissingKeys,
+    context_file,
+    generated_folder,
+    kafka_servers,
+    key_file,
+    object_client,
+)
 
 app = typer.Typer(no_args_is_help=True, add_completion=False, pretty_exceptions_enable=False)
 ingest = typer.Typer(no_args_is_help=True, help="Store bank records.")
@@ -60,7 +70,10 @@ def files(bucket: Annotated[str, typer.Option()] = "bank-drops") -> None:
     """Store every new daily file, then stop."""
     with psycopg.connect(database_url(), autocommit=True) as connection:
         reader = FileReader(
-            object_client(), bucket, _ingester(connection), {s.name: s for s in SOURCES}
+            object_client(),
+            bucket,
+            _ingester(connection),
+            {s.name: s for s in _context().ingest_sources()},
         )
         typer.echo(f"{reader.read_new()} new files stored")
 
@@ -73,7 +86,9 @@ def stream() -> None:
         signal.signal(name, lambda *_: stop.set())
     with psycopg.connect(database_url(), autocommit=True) as connection:
         reader = KafkaReader(
-            kafka_consumer(kafka_servers()), _ingester(connection), {s.topic: s for s in SOURCES}
+            kafka_consumer(kafka_servers()),
+            _ingester(connection),
+            {s.topic: s for s in _context().ingest_sources()},
         )
         reader.run(lambda: not stop.is_set())
 
@@ -102,7 +117,7 @@ def release_held(held_id: int, by: Person, note: Note) -> None:
             lambda: release(
                 connection,
                 held_id,
-                sources={source.name: source for source in SOURCES},
+                sources={s.name: s for s in _context().ingest_sources()},
                 by=by,
                 note=note,
                 run_id=uuid4(),
@@ -128,6 +143,50 @@ def _decide[T](action: Callable[[], T]) -> T:
     except CannotRelease as error:
         typer.echo(f"Not possible: {error}", err=True)
     raise typer.Exit(1)
+
+
+@app.command()
+def build(
+    check: Annotated[
+        bool, typer.Option("--check", help="Change nothing; fail if a file is out of date")
+    ] = False,
+) -> None:
+    """Generate SQL, Feast definitions, clients and tool descriptions from the context file."""
+    context, folder = _context(), generated_folder()
+    if not check:
+        write(context, folder)
+        typer.echo(f"{context.name} {context.version} written to {folder}")
+        return
+    different = stale(context, folder)
+    for name in different:
+        typer.echo(f"out of date: {folder / name}", err=True)
+    if different:
+        raise typer.Exit(1)
+    typer.echo("Generated files are up to date")
+
+
+@app.command()
+def diff(old_lock: Path) -> None:
+    """Compare the context file with an earlier lock file. Fails on a breaking change."""
+    old = Lock.read(old_lock)
+    if old is None:
+        typer.echo(f"{old_lock} does not exist", err=True)
+        raise typer.Exit(2)
+    changes = compare(old.context, _context())
+    for change in changes:
+        typer.echo(str(change))
+    if not changes:
+        typer.echo("No changes")
+    if any(change.verdict is Verdict.BREAKING for change in changes):
+        raise typer.Exit(1)
+
+
+def _context() -> Context:
+    try:
+        return load(context_file())
+    except (OSError, ValueError) as error:
+        typer.echo(f"{context_file()}: {error}", err=True)
+        raise typer.Exit(2) from error
 
 
 def _ingester(connection: psycopg.Connection) -> Ingester:

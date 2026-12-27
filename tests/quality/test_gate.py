@@ -9,14 +9,13 @@ import pytest
 
 from capsule.database import Connection
 from capsule.history import facts_as_of, latest_position
-from capsule.ingest.bank import SOURCES
 from capsule.ingest.pipeline import Ingester, Outcome
 from capsule.ingest.records import Message
 from capsule.privacy import Vault
 from capsule.quality.quarantine import CannotRelease, reject, release
 from capsule.signing import Signer
 from tests.history.helpers import minutes
-from tests.ingest.helpers import MemoryArchive
+from tests.ingest.helpers import SOURCES, MemoryArchive
 
 pytestmark = pytest.mark.database
 
