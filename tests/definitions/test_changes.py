@@ -94,7 +94,8 @@ CASES: list[tuple[str, Edit, Verdict, str]] = [
 
 def _drop_documents(whole: dict[str, Any]) -> None:
     whole["documents"].clear()
-    whole["access"]["fraud-agent"].pop("documents")
+    for access in whole["access"].values():
+        access.pop("documents", None)
 
 
 @pytest.mark.parametrize(

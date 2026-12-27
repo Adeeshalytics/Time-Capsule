@@ -7,6 +7,7 @@ from typing import Any
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
+from capsule.policies import Embedder, open_embedder
 from capsule.privacy import Vault
 from capsule.signing import Signer
 
@@ -79,6 +80,11 @@ def lineage_url() -> str | None:
 def anchor_days() -> int:
     """How long anchors stay locked. Keep this as long as decisions can be questioned."""
     return int(os.environ.get("CAPSULE_ANCHOR_DAYS", "1"))
+
+
+def embedder() -> Embedder:
+    """The model that compares policy text. Its name can be any that fastembed knows."""
+    return open_embedder(os.environ.get("CAPSULE_EMBEDDINGS", ""))
 
 
 def kafka_servers() -> str:

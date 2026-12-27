@@ -96,7 +96,7 @@ def _tools(context: Context) -> list[dict[str, Any]]:
     tools = []
     for caller, access in sorted(context.access.items()):
         allowed = context.features_for(caller)
-        if not allowed and not access.documents:
+        if not allowed:
             continue
         properties = {
             name: {
@@ -119,7 +119,8 @@ def _tools(context: Context) -> list[dict[str, Any]]:
                         "customer_id": {"type": "string"},
                         "case_id": {"type": "string"},
                         "step": {"type": "string"},
-                    },
+                    }
+                    | ({"policy_question": {"type": "string"}} if access.documents else {}),
                     "required": ["customer_id", "case_id", "step"],
                     "additionalProperties": False,
                 },
@@ -128,6 +129,7 @@ def _tools(context: Context) -> list[dict[str, Any]]:
                     "properties": {
                         "receipt_id": {"type": "string"},
                         "features": {"type": "object", "properties": properties},
+                        "passages": {"type": "array", "items": {"type": "object"}},
                     },
                     "required": ["receipt_id", "features"],
                 },
