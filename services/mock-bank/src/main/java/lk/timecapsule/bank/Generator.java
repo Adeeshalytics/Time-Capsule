@@ -105,7 +105,13 @@ public final class Generator {
         return;
       }
       String caseId = "case-" + (1001 + index);
-      alerts.add(new Alert(caseId, customer, (String) alerted.get("transaction_id"), asOf));
+      alerts.add(
+          new Alert(
+              caseId,
+              customer,
+              (String) alerted.get("transaction_id"),
+              (String) alerted.get("amount_lkr"),
+              asOf));
       plant(Plant.forCustomer(index), caseId, customer, corrected, earlier);
     }
 

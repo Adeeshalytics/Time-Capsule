@@ -89,7 +89,7 @@ def serve(
             nonlocal served_at, items
             served_at = now
             items = [
-                _item(context, name, found.get(name), now)
+                _item(context, name, wanted[name], found.get(name), now)
                 if name in allowed
                 else Item(name, "hidden")
                 for name in sorted(asked)
@@ -120,11 +120,13 @@ def serve(
     return Receipt(receipt_id, served_at, items)
 
 
-def _item(context: Context, name: str, found: FeatureValue | None, now: datetime) -> Item:
-    if found is None:
-        return Item(name, "missing")
-    age = now - found.happened_before
+def _item(
+    context: Context, name: str, definition_hash: str, found: FeatureValue | None, now: datetime
+) -> Item:
     feature = context.features[name]
+    if found is None:
+        return Item(name, "missing", definition_hash=definition_hash, version=feature.version)
+    age = now - found.happened_before
     status: Status = "served"
     if found.value is None:
         status = "missing"

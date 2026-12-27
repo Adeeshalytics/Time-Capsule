@@ -6,9 +6,6 @@ from dataclasses import dataclass
 from decimal import Decimal
 from typing import Any, Literal
 
-import pandas as pd
-import pandera.pandas as pa
-
 type Rule = Literal["present", "number", "greater_than", "at_least", "less_than", "at_most", "in"]
 
 _NUMBER = re.compile(r"-?\d{1,18}(\.\d{1,6})?", re.ASCII)
@@ -66,6 +63,10 @@ def failures(checks: Sequence[Check], records: Sequence[Mapping[str, Any]]) -> l
     """The first failed check of each bad record, in the order the checks are written."""
     if not checks or not records:
         return []
+    # Loaded here because it takes seconds, and most commands check nothing.
+    import pandas as pd
+    import pandera.pandas as pa
+
     columns = list(dict.fromkeys(check.column for check in checks))
     frame = pd.DataFrame(
         {name: pd.Series([r.get(name) for r in records], dtype=object) for name in columns}
@@ -98,6 +99,8 @@ def failures(checks: Sequence[Check], records: Sequence[Mapping[str, Any]]) -> l
 
 
 def _as_pandera(number: int, check: Check) -> Any:
+    import pandera.pandas as pa
+
     return pa.Check(
         lambda column: column.map(check.passes).astype(bool),
         name=f"check-{number}",

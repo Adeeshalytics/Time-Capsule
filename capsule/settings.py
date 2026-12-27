@@ -5,8 +5,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-import boto3
-from botocore.config import Config
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from capsule.privacy import Vault
@@ -83,6 +81,9 @@ def kafka_servers() -> str:
 
 
 def object_client() -> Any:
+    import boto3
+    from botocore.config import Config
+
     return boto3.client(
         "s3",
         endpoint_url=os.environ.get("CAPSULE_S3_ENDPOINT", "http://127.0.0.1:8334"),
