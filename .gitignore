@@ -6,3 +6,5 @@ __pycache__/
 .ruff_cache/
 .env
 dist/
+services/mock-bank/target/
+.capsule/
