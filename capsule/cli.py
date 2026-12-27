@@ -22,6 +22,7 @@ from capsule.settings import (
     MissingKeys,
     anchor_days,
     context_file,
+    embedder,
     generated_folder,
     kafka_servers,
     key_file,
@@ -44,6 +45,8 @@ agent = typer.Typer(no_args_is_help=True, help="Run the fraud agent.")
 app.add_typer(agent, name="agent")
 review = typer.Typer(no_args_is_help=True, help="Decide what a replay would change.")
 app.add_typer(review, name="review")
+policies = typer.Typer(no_args_is_help=True, help="Keep policy documents and who may read them.")
+app.add_typer(policies, name="policies")
 
 Person = Annotated[str, typer.Option(help="Who decided")]
 Note = Annotated[str, typer.Option(help="Why")]
@@ -214,14 +217,23 @@ def explain(case: Annotated[str, typer.Argument(help="A case or decision ID")]) 
 
 @app.command()
 def impact(
-    change: Annotated[str, typer.Argument(help="A batch, ingestion run or fact ID")],
+    change: Annotated[str, typer.Argument(help="A batch, ingestion run or fact ID")] = "",
+    policy: Annotated[str, typer.Option(help="A policy document with a late version")] = "",
 ) -> None:
     """Find every past decision that new or corrected data affects."""
-    from capsule.impact import UnknownChange, of_facts, positions_of
+    from capsule.impact import UnknownChange, of_facts, of_policy, positions_of
+
+    if bool(change) == bool(policy):
+        typer.echo("Give either a change or --policy", err=True)
+        raise typer.Exit(2)
 
     with psycopg.connect(database_url(), autocommit=True) as connection:
         try:
-            found = of_facts(connection, positions_of(connection, change))
+            found = (
+                of_policy(connection, policy)
+                if policy
+                else of_facts(connection, positions_of(connection, change))
+            )
         except UnknownChange as error:
             typer.echo(f"No facts from {change}", err=True)
             raise typer.Exit(1) from error
@@ -254,6 +266,7 @@ def replay(
                 open_model(model),
                 verifier,
                 lambda one: typer.echo(f"{cases[one.decision_id]}  {one.result:<13} {one.detail}"),
+                embedder(),
             )
         except NoSuchRun as error:
             typer.echo(f"No impact run {run}", err=True)
@@ -276,10 +289,39 @@ def worker(
     from capsule.work import Worker, handlers
 
     stop, verifier = _stop_on_signal(), _keys().signer.verifier
-    jobs = Worker(database_url(), handlers(lambda: open_model(model), verifier))
+    jobs = Worker(database_url(), handlers(lambda: open_model(model), verifier, embedder()))
     while not stop.is_set():
         if not jobs.do_one():
             stop.wait(every)
+
+
+@policies.command("load")
+def load_policies(folder: Annotated[Path, typer.Argument()] = Path("policies")) -> None:
+    """Store new policy versions, and make access match the context file."""
+    from capsule.policies import ChangedVersion, add_version, apply_access, read_policy
+
+    with psycopg.connect(database_url(), autocommit=True) as connection:
+        try:
+            files = sorted(folder.glob("*.md"))
+            added = sum(add_version(connection, read_policy(f), embedder()) for f in files)
+        except (ChangedVersion, ValueError) as error:
+            typer.echo(str(error), err=True)
+            raise typer.Exit(1) from error
+        changed = apply_access(connection, _context())
+    typer.echo(f"{added} versions stored, {changed} access rules changed")
+
+
+@policies.command("revoke")
+def revoke_policy(caller: str, document: str) -> None:
+    """Stop a caller reading a document, from the next search on.
+
+    Remove it from the context file too, or the next load gives it back.
+    """
+    from capsule.policies import set_access
+
+    with psycopg.connect(database_url(), autocommit=True) as connection:
+        done = set_access(connection, caller, document, allowed=False)
+    typer.echo("Access removed" if done else "There was no access to remove")
 
 
 @review.command("list")

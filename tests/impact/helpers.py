@@ -2,7 +2,7 @@ from pathlib import Path
 from typing import Any
 from uuid import UUID, uuid4
 
-from capsule.agents.fraud import NAME, VERSION
+from capsule.agents.fraud import NAME, POLICY_QUESTION, VERSION
 from capsule.agents.model import Alert, RulesModel, guarded
 from capsule.agents.run import read_alerts
 from capsule.database import Connection
@@ -39,9 +39,12 @@ def decide_alert(connection: Connection, signer: Signer, alert: Alert) -> UUID:
         case_id=alert.case_id,
         step="triage",
         customer_id=alert.customer_id,
+        policy_question=POLICY_QUESTION,
     )
     model = RulesModel()
-    judged = guarded(model, alert, {item.name: item.typed(CONTEXT) for item in receipt.items})
+    features = {item.name: item.typed(CONTEXT) for item in receipt.items}
+    passages = [{"id": str(p.id), "section": p.section} for p in receipt.passages]
+    judged = guarded(model, alert, features, passages)
     decision = DecisionInput(
         case_id=alert.case_id,
         outcome=judged.outcome,
@@ -53,6 +56,7 @@ def decide_alert(connection: Connection, signer: Signer, alert: Alert) -> UUID:
         prompt_hash=model.prompt_hash,
         code_version="0.1.0",
         inputs=alert.model_dump(),
+        citations=judged.citations,
     )
     return record_decision(connection, signer, caller="fraud-agent", decision=decision)[0]
 

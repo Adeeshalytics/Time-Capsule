@@ -5,6 +5,7 @@ from capsule.impact.find import (
     UnknownChange,
     of_facts,
     of_formula,
+    of_policy,
     positions_of,
 )
 
@@ -15,5 +16,6 @@ __all__ = [
     "UnknownChange",
     "of_facts",
     "of_formula",
+    "of_policy",
     "positions_of",
 ]

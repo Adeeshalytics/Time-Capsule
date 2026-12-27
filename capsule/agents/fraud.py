@@ -14,14 +14,21 @@ from capsule.tracing import span
 
 NAME = "fraud-triage"
 CALLER = "fraud-agent"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 NEEDS = ["avg_amount_30d", "countries_7d", "new_device", "txn_count_24h"]
+
+
+POLICY_QUESTION = (
+    "new phone, payments from several countries, payment frequency,"
+    " unusual amount against the average, missing information"
+)
 
 
 class State(TypedDict):
     alert: dict[str, str]
     run_id: str
     features: NotRequired[dict[str, Any]]
+    passages: NotRequired[list[dict[str, Any]]]
     receipt_ids: NotRequired[list[str]]
     assessment: NotRequired[dict[str, Any]]
     recommended: NotRequired[str]
@@ -38,12 +45,17 @@ def build(client: Client, model: Model, checkpointer: BaseCheckpointSaver[Any]) 
             step="triage",
             customer_id=alert.customer_id,
             features=NEEDS,
+            policy_question=POLICY_QUESTION,
             key=f"{state['run_id']}:context",
         )
-        return {"features": answer["features"], "receipt_ids": [answer["receipt_id"]]}
+        return {
+            "features": answer["features"],
+            "passages": answer.get("passages", []),
+            "receipt_ids": [answer["receipt_id"]],
+        }
 
     def assess(state: State) -> dict[str, Any]:
-        judged = guarded(model, Alert(**state["alert"]), state["features"])
+        judged = guarded(model, Alert(**state["alert"]), state["features"], state["passages"])
         return {"assessment": judged.model_dump(), "recommended": judged.outcome}
 
     def approve(state: State) -> dict[str, Any]:
@@ -74,6 +86,7 @@ def build(client: Client, model: Model, checkpointer: BaseCheckpointSaver[Any]) 
                 "code_version": version("time-capsule"),
                 "inputs": state["alert"],
                 "recommended": state["recommended"],
+                "citations": judged.citations,
             },
             key=f"{state['run_id']}:decision",
         )

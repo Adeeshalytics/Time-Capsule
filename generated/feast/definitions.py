@@ -1,4 +1,4 @@
-# Generated from fraud-context 1.1.0. Do not edit.
+# Generated from fraud-context 1.2.0. Do not edit.
 from datetime import timedelta
 
 from feast import Entity, FeatureView, Field, ValueType

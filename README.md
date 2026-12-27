@@ -16,6 +16,7 @@ Requires [uv](https://docs.astral.sh/uv/) and Docker.
 docker compose up --detach --wait
 uv sync
 uv run capsule init
+uv run capsule policies load
 uv run capsule ingest samples before
 uv run capsule features
 uv run capsule serve

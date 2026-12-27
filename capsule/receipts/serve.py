@@ -1,7 +1,7 @@
 """Serving context. Nothing is returned unless a receipt for it is stored first."""
 
 from collections.abc import Collection, Mapping
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from typing import Any, Literal, Protocol
 from uuid import UUID
@@ -11,6 +11,8 @@ from psycopg.rows import class_row
 from capsule.database import Connection
 from capsule.definitions import Context, Lock
 from capsule.features import FeatureValue, newest, register
+from capsule.policies.search import Passage, search
+from capsule.policies.similarity import Embedder, WordHashes
 from capsule.receipts.ledger import add_entry, text
 from capsule.signing import Signer
 
@@ -75,6 +77,7 @@ class Receipt:
     id: UUID
     served_at: datetime
     items: list[Item]
+    passages: list[Passage] = field(default_factory=list)
 
 
 def serve(
@@ -88,21 +91,26 @@ def serve(
     step: str,
     customer_id: str,
     features: Collection[str] | None = None,
+    policy_question: str | None = None,
+    embedder: Embedder | None = None,
 ) -> Receipt:
     """Store a signed receipt for one customer's context, then return what it says."""
     asked = set(context.features if features is None else features)
     if unknown := asked - context.features.keys():
         raise UnknownFeature(", ".join(sorted(unknown)))
     allowed = context.features_for(caller)
+    # Worked out before the chain is locked, because a large model takes a while.
+    vector = (embedder or WordHashes()).embed([policy_question])[0] if policy_question else None
     with connection.transaction():
         hashes = register(connection, context)
         wanted = {name: hashes[name] for name in asked & allowed}
         found = values.latest(connection, customer_id, wanted) if wanted else {}
         served_at: datetime | None = None
         items: list[Item] = []
+        passages: list[Passage] = []
 
         def make_body(_: UUID, now: datetime) -> dict[str, Any]:
-            nonlocal served_at, items
+            nonlocal served_at, items, passages
             served_at = now
             items = [
                 _item(context, name, wanted[name], found.get(name), now)
@@ -110,6 +118,18 @@ def serve(
                 else Item(name, "hidden")
                 for name in sorted(asked)
             ]
+            if policy_question is not None:
+                passages = search(
+                    connection,
+                    policy_question,
+                    caller=caller,
+                    documents=context.documents,
+                    at=now,
+                    known_at=now,
+                    embedder=embedder or WordHashes(),
+                    limit=max((d.top_k for d in context.documents.values()), default=0),
+                    vector=vector,
+                )
             return {
                 "caller": caller,
                 "case_id": case_id,
@@ -120,6 +140,17 @@ def serve(
                 "context_hash": Lock.of(context).hash,
                 "served_at": text(now),
                 "features": [asdict(item) for item in items],
+                "policy_question": policy_question,
+                "passages": [
+                    {
+                        "passage_id": str(passage.id),
+                        "document": passage.document,
+                        "version": passage.version,
+                        "section": passage.section,
+                        "content_hash": passage.content_hash,
+                    }
+                    for passage in passages
+                ],
             }
 
         receipt_id, body = add_entry(connection, "receipt", make_body, signer)
@@ -133,7 +164,11 @@ def serve(
                 "INSERT INTO receipt_items VALUES (%s, %s, %s, %s, %s)",
                 [[receipt_id, i.name, i.status, i.value_id, i.definition_hash] for i in items],
             )
-    return Receipt(receipt_id, served_at, items)
+            cursor.executemany(
+                "INSERT INTO receipt_passages VALUES (%s, %s)",
+                [[receipt_id, passage.id] for passage in passages],
+            )
+    return Receipt(receipt_id, served_at, items, passages)
 
 
 def _item(

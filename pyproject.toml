@@ -27,6 +27,7 @@ dependencies = [
 
 [project.optional-dependencies]
 feast = ["feast[postgres]>=0.69,<0.70"]
+search = ["fastembed>=0.10,<1"]
 agents = [
     "httpx>=0.29,<1",
     "langchain>=1.7,<2",
@@ -86,6 +87,6 @@ strict = true
 packages = ["capsule", "experiments", "tests"]
 
 [[tool.mypy.overrides]]
-module = ["boto3.*", "botocore.*", "confluent_kafka.*", "feast.*", "pandas.*", "pandera.*"]
+module = ["boto3.*", "botocore.*", "confluent_kafka.*", "fastembed.*", "feast.*", "pandas.*", "pandera.*"]
 ignore_missing_imports = true
 follow_imports = "skip"
