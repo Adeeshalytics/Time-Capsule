@@ -1,0 +1,9 @@
+{
+  "identities": [
+    {
+      "name": "capsule",
+      "credentials": [{"accessKey": "capsule", "secretKey": "capsule-local-only"}],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    }
+  ]
+}
