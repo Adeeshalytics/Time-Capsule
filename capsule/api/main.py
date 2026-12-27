@@ -14,6 +14,7 @@ from capsule.database import database_url
 from capsule.definitions import load
 from capsule.receipts import StoredValues, Values
 from capsule.settings import Keys, context_file, generated_folder
+from capsule.tracing import start_exporting
 
 
 def local_tokens(keys: Keys) -> LocalTokens:
@@ -21,6 +22,7 @@ def local_tokens(keys: Keys) -> LocalTokens:
 
 
 def app_from_environment() -> FastAPI:
+    start_exporting("context-api")
     keys, context = Keys.load(), load(context_file())
 
     tokens: Tokens = local_tokens(keys)

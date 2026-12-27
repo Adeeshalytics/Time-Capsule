@@ -114,13 +114,13 @@ def _answer(
     true_up_to: int,
 ) -> FeatureAnswer:
     if item["definition_hash"] is None:
-        # Hidden, or never calculated, so there is no definition to calculate again.
+        # Hidden by access rules, so the receipt names no definition.
         return FeatureAnswer(item["name"], item["status"], None, None, None, None, [], [])
     definition = item["definition_hash"]
     known = recalculate(connection, definition, customer_id, decided_at, known_up_to)
     true = recalculate(connection, definition, customer_id, decided_at, true_up_to)
     causes, facts = [], []
-    if item["status"] == "served" and item["value"] != known.value:
+    if item["status"] in ("served", "missing") and item["value"] != known.value:
         causes.append(Cause.SLOW_PIPELINE)
     if known.value != true.value:
         causes.append(Cause.LATE_DATA)

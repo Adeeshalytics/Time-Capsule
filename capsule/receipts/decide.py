@@ -1,5 +1,5 @@
-from collections.abc import Sequence
-from dataclasses import dataclass
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
 from uuid import UUID
@@ -24,6 +24,10 @@ class DecisionInput:
     model: str
     prompt_hash: str
     code_version: str
+    inputs: Mapping[str, str] = field(default_factory=dict)
+    """What the agent was asked to decide, which a replay needs as well as the receipts."""
+    recommended: str | None = None
+    """What the agent chose, when a person had the last word."""
 
 
 def record_decision(
@@ -66,6 +70,8 @@ def record_decision(
                 "model": decision.model,
                 "prompt_hash": decision.prompt_hash,
                 "code_version": decision.code_version,
+                "inputs": dict(decision.inputs),
+                "recommended": decision.recommended or decision.outcome,
                 "decided_at": text(now),
             }
 

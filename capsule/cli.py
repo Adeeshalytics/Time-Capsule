@@ -1,10 +1,13 @@
+import json
+import os
 import signal
 import threading
 from collections.abc import Callable
+from contextlib import AbstractContextManager
 from datetime import timedelta
 from pathlib import Path
-from typing import Annotated
-from uuid import uuid4
+from typing import TYPE_CHECKING, Annotated, Any, Literal
+from uuid import UUID, uuid4
 
 import psycopg
 import typer
@@ -14,11 +17,6 @@ from capsule.definitions import Context, Lock, Verdict, compare, load
 from capsule.features import refresh, register
 from capsule.generate import stale, write
 from capsule.history import verify_facts
-from capsule.ingest.archive import ObjectArchive
-from capsule.ingest.pipeline import Ingester
-from capsule.ingest.readers import FileReader, KafkaReader, kafka_consumer
-from capsule.lineage import Lineage
-from capsule.quality.quarantine import CannotRelease, reject, release
 from capsule.settings import (
     Keys,
     MissingKeys,
@@ -29,6 +27,11 @@ from capsule.settings import (
     lineage_url,
     object_client,
 )
+from capsule.tracing import start_exporting
+
+if TYPE_CHECKING:
+    from capsule.agents.run import FraudAgent, Progress
+    from capsule.ingest.pipeline import Ingester
 
 app = typer.Typer(no_args_is_help=True, add_completion=False, pretty_exceptions_enable=False)
 ingest = typer.Typer(no_args_is_help=True, help="Store bank records.")
@@ -36,8 +39,11 @@ app.add_typer(ingest, name="ingest")
 quarantine = typer.Typer(no_args_is_help=True, help="Review held records.")
 app.add_typer(quarantine, name="quarantine")
 
-type Person = Annotated[str, typer.Option(help="Who decided")]
-type Note = Annotated[str, typer.Option(help="Why")]
+agent = typer.Typer(no_args_is_help=True, help="Run the fraud agent.")
+app.add_typer(agent, name="agent")
+
+Person = Annotated[str, typer.Option(help="Who decided")]
+Note = Annotated[str, typer.Option(help="Why")]
 
 
 @app.callback()
@@ -48,6 +54,8 @@ def main() -> None:
 @app.command()
 def init() -> None:
     """Create the keys, tables and buckets. Safe to run again."""
+    from capsule.ingest.archive import ObjectArchive
+
     created = Keys.create()
     typer.echo(f"Keys      {'created' if created else 'kept'} in {key_file()}")
     with psycopg.connect(database_url(), autocommit=True) as connection:
@@ -64,6 +72,8 @@ def features(
     feast: Annotated[bool, typer.Option(help="Also load the values into Feast")] = False,
 ) -> None:
     """Calculate features from new facts."""
+    from capsule.lineage import Lineage
+
     stop, context = _stop_on_signal(), _context()
     lineage = Lineage.to(lineage_url())
     with psycopg.connect(database_url(), autocommit=True) as connection:
@@ -115,6 +125,88 @@ def token(
     typer.echo(local_tokens(_keys()).issue(caller, scope, timedelta(minutes=minutes)))
 
 
+Api = Annotated[str, typer.Option(envvar="CAPSULE_API", help="Address of the Context API")]
+ModelName = Annotated[
+    str, typer.Option(envvar="CAPSULE_MODEL", help="`rules`, or a chat model like ollama:qwen3:4b")
+]
+API = "http://127.0.0.1:8000"
+
+
+@agent.command("run")
+def run_agent(
+    alerts: Annotated[str, typer.Argument(help="A file or address with the bank's alerts")],
+    case: Annotated[str, typer.Option(help="Decide only this case")] = "",
+    api: Api = API,
+    model: ModelName = "rules",
+) -> None:
+    """Decide alerts. A proposed block waits for a person."""
+    from capsule.agents.client import ApiError
+    from capsule.agents.run import read_alerts
+
+    chosen = [a for a in read_alerts(_read_alerts(alerts)) if case in ("", a.case_id)]
+    if not chosen:
+        typer.echo("No such alert", err=True)
+        raise typer.Exit(1)
+    with _agent(api, model) as fraud:
+        for alert in chosen:
+            try:
+                _show_progress(fraud.run(alert))
+            except ApiError as error:
+                typer.echo(f"{alert.case_id} stopped: {error}", err=True)
+                typer.echo("Run the command again to carry on from here", err=True)
+                raise typer.Exit(1) from error
+
+
+@agent.command("waiting")
+def waiting_blocks(api: Api = API, model: ModelName = "rules") -> None:
+    """Show proposed blocks that wait for a person."""
+    with _agent(api, model) as fraud:
+        found = fraud.waiting()
+    for progress in found:
+        _show_progress(progress)
+    if not found:
+        typer.echo("Nothing is waiting")
+
+
+@agent.command("answer")
+def answer_block(
+    case_id: str,
+    approve: Annotated[bool, typer.Option("--approve/--refuse")],
+    by: Person,
+    api: Api = API,
+    model: ModelName = "rules",
+) -> None:
+    """Approve or refuse a proposed block. A refused one is escalated."""
+    from capsule.agents.run import NotWaiting
+
+    with _agent(api, model) as fraud:
+        try:
+            _show_progress(fraud.answer(case_id, approved=approve, by=by))
+        except NotWaiting as error:
+            typer.echo(f"{case_id} is not waiting for an answer", err=True)
+            raise typer.Exit(1) from error
+
+
+@app.command()
+def explain(case: Annotated[str, typer.Argument(help="A case or decision ID")]) -> None:
+    """Show what the agent was given, what was known, and what was true."""
+    from capsule.explain import NoSuchDecision, as_text, latest_decision
+    from capsule.explain import explain as explain_decision
+
+    keys = _keys()
+    with psycopg.connect(database_url(), autocommit=True) as connection:
+        try:
+            try:
+                decision_id = UUID(case)
+            except ValueError:
+                decision_id = latest_decision(connection, case)
+            found = explain_decision(connection, decision_id, keys.signer.verifier)
+        except NoSuchDecision as error:
+            typer.echo(f"No decision for {case}", err=True)
+            raise typer.Exit(1) from error
+    typer.echo(as_text(found))
+
+
 @app.command()
 def verify() -> None:
     """Check that no stored fact was changed, removed or added outside the store."""
@@ -131,6 +223,8 @@ def verify() -> None:
 @ingest.command()
 def files(bucket: Annotated[str, typer.Option()] = "bank-drops") -> None:
     """Store every new daily file, then stop."""
+    from capsule.ingest.readers import FileReader
+
     with psycopg.connect(database_url(), autocommit=True) as connection:
         reader = FileReader(
             object_client(),
@@ -142,8 +236,28 @@ def files(bucket: Annotated[str, typer.Option()] = "bank-drops") -> None:
 
 
 @ingest.command()
+def samples(
+    phase: Annotated[Literal["before", "after"], typer.Argument(help="First data, or late data")],
+    folder: Annotated[Path, typer.Option()] = Path("samples"),
+) -> None:
+    """Store the sample bank data, moved to the present."""
+    from capsule.demo import NotLoaded, load_phase
+
+    with psycopg.connect(database_url(), autocommit=True) as connection:
+        sources = _context().ingest_sources()
+        try:
+            added = load_phase(connection, _ingester(connection), sources, folder, phase)
+        except NotLoaded as error:
+            typer.echo(str(error), err=True)
+            raise typer.Exit(1) from error
+    typer.echo(f"{added} facts added")
+
+
+@ingest.command()
 def stream() -> None:
     """Store events from Kafka until stopped."""
+    from capsule.ingest.readers import KafkaReader, kafka_consumer
+
     stop = _stop_on_signal()
     with psycopg.connect(database_url(), autocommit=True) as connection:
         reader = KafkaReader(
@@ -172,6 +286,8 @@ def list_held(limit: Annotated[int, typer.Option()] = 50) -> None:
 @quarantine.command("release")
 def release_held(held_id: int, by: Person, note: Note) -> None:
     """Add a held record to the history, learned now."""
+    from capsule.quality.quarantine import release
+
     keys = _keys()
     with psycopg.connect(database_url(), autocommit=True) as connection:
         fact_id = _decide(
@@ -191,12 +307,16 @@ def release_held(held_id: int, by: Person, note: Note) -> None:
 @quarantine.command("reject")
 def reject_held(held_id: int, by: Person, note: Note) -> None:
     """Keep a held record out of the history for good."""
+    from capsule.quality.quarantine import reject
+
     with psycopg.connect(database_url(), autocommit=True) as connection:
         _decide(lambda: reject(connection, held_id, by=by, note=note))
     typer.echo("Rejected")
 
 
 def _decide[T](action: Callable[[], T]) -> T:
+    from capsule.quality.quarantine import CannotRelease
+
     try:
         return action()
     except KeyError as error:
@@ -242,6 +362,35 @@ def diff(old_lock: Path) -> None:
         raise typer.Exit(1)
 
 
+def _agent(api: str, model: str) -> AbstractContextManager["FraudAgent"]:
+    from capsule.agents.fraud import CALLER
+    from capsule.agents.model import open_model
+    from capsule.agents.run import client_token, open_agent
+    from capsule.api.main import local_tokens
+
+    start_exporting("fraud-agent")
+    token = client_token(os.environ.get("CAPSULE_TOKEN")) or local_tokens(_keys()).issue(
+        CALLER, ["context:read", "decisions:write"], timedelta(hours=1)
+    )
+    return open_agent(database_url(), api, token, open_model(model))
+
+
+def _show_progress(progress: "Progress") -> None:
+    state = progress.outcome if progress.decision_id else "waiting for approval to block"
+    typer.echo(f"{progress.case_id}  {state:<10} {progress.reason}")
+
+
+def _read_alerts(place: str) -> list[dict[str, Any]]:
+    if place.startswith(("http://", "https://")):
+        import httpx
+
+        data = httpx.get(place, timeout=30).raise_for_status().json()
+    else:
+        data = json.loads(Path(place).read_text("utf-8"))
+    alerts: list[dict[str, Any]] = data["alerts"] if isinstance(data, dict) else data
+    return alerts
+
+
 def _stop_on_signal() -> threading.Event:
     stop = threading.Event()
     for name in (signal.SIGINT, signal.SIGTERM):
@@ -257,7 +406,11 @@ def _context() -> Context:
         raise typer.Exit(2) from error
 
 
-def _ingester(connection: psycopg.Connection) -> Ingester:
+def _ingester(connection: psycopg.Connection) -> "Ingester":
+    from capsule.ingest.archive import ObjectArchive
+    from capsule.ingest.pipeline import Ingester
+    from capsule.lineage import Lineage
+
     keys = _keys()
     return Ingester(
         connection,
