@@ -17,5 +17,62 @@ services:
       timeout: 3s
       retries: 30
 
+  objects:
+    image: chrislusf/seaweedfs:4.59
+    command:
+      - server
+      - -dir=/data
+      - -s3
+      - -s3.config=/etc/seaweedfs/s3.json
+      - -volume.max=20
+      - -master.volumeSizeLimitMB=64
+    ports:
+      - "127.0.0.1:${CAPSULE_S3_PORT:-8334}:8333"
+    volumes:
+      - ./deploy/compose/s3.json:/etc/seaweedfs/s3.json:ro
+      - object-data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8333/healthz"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  kafka:
+    profiles: [full]
+    image: apache/kafka-native:4.4.0
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENERS: INSIDE://:9092,OUTSIDE://:9094,CONTROLLER://localhost:9093
+      KAFKA_ADVERTISED_LISTENERS: INSIDE://kafka:9092,OUTSIDE://127.0.0.1:${CAPSULE_KAFKA_PORT:-9094}
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INSIDE:PLAINTEXT,OUTSIDE:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INSIDE
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      # Topics carry events before encryption, so they are kept only briefly.
+      KAFKA_LOG_RETENTION_MS: 3600000
+    ports:
+      - "127.0.0.1:${CAPSULE_KAFKA_PORT:-9094}:9094"
+
+  mock-bank:
+    profiles: [full]
+    build: services/mock-bank
+    environment:
+      KAFKA_SERVERS: kafka:9092
+      S3_ENDPOINT: http://objects:8333
+    depends_on:
+      objects:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+    ports:
+      - "127.0.0.1:${CAPSULE_BANK_PORT:-8085}:8080"
+    mem_limit: 512m
+
 volumes:
   postgres-data:
+  object-data:

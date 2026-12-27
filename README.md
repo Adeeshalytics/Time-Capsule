@@ -15,8 +15,9 @@ Requires [uv](https://docs.astral.sh/uv/) and Docker.
 ```sh
 docker compose up --detach --wait
 uv sync
-uv run pytest -n auto
+uv run capsule init
+uv run pytest -n auto -m "not kafka"
 ```
 
-`uv run pytest -m "not database"` skips the tests that need Docker. Set `CAPSULE_DB_PORT` to move the
-database off port 5434, and `CAPSULE_DATABASE_URL` to match.
+`docker compose --profile full up --detach --wait` adds Kafka and the mock bank, which the remaining
+tests need. Ports can be moved with the `CAPSULE_*_PORT` variables in `compose.yaml`.

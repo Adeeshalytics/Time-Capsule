@@ -1,0 +1,1128 @@
+{
+  "alerts" : [ {
+    "caseId" : "case-1001",
+    "customerId" : "C0001",
+    "transactionId" : "T000013",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1002",
+    "customerId" : "C0002",
+    "transactionId" : "T000028",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1003",
+    "customerId" : "C0003",
+    "transactionId" : "T000037",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1004",
+    "customerId" : "C0004",
+    "transactionId" : "T000047",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1005",
+    "customerId" : "C0005",
+    "transactionId" : "T000058",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1006",
+    "customerId" : "C0006",
+    "transactionId" : "T000073",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1007",
+    "customerId" : "C0007",
+    "transactionId" : "T000087",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1008",
+    "customerId" : "C0008",
+    "transactionId" : "T000099",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1009",
+    "customerId" : "C0009",
+    "transactionId" : "T000110",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1010",
+    "customerId" : "C0010",
+    "transactionId" : "T000124",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1011",
+    "customerId" : "C0011",
+    "transactionId" : "T000138",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1012",
+    "customerId" : "C0012",
+    "transactionId" : "T000149",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1013",
+    "customerId" : "C0013",
+    "transactionId" : "T000162",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1014",
+    "customerId" : "C0014",
+    "transactionId" : "T000175",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1015",
+    "customerId" : "C0015",
+    "transactionId" : "T000188",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1016",
+    "customerId" : "C0016",
+    "transactionId" : "T000202",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1017",
+    "customerId" : "C0017",
+    "transactionId" : "T000214",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1018",
+    "customerId" : "C0018",
+    "transactionId" : "T000224",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1019",
+    "customerId" : "C0019",
+    "transactionId" : "T000236",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1020",
+    "customerId" : "C0020",
+    "transactionId" : "T000248",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1021",
+    "customerId" : "C0021",
+    "transactionId" : "T000258",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1022",
+    "customerId" : "C0022",
+    "transactionId" : "T000274",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1023",
+    "customerId" : "C0023",
+    "transactionId" : "T000284",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1024",
+    "customerId" : "C0024",
+    "transactionId" : "T000297",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1025",
+    "customerId" : "C0025",
+    "transactionId" : "T000309",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1026",
+    "customerId" : "C0026",
+    "transactionId" : "T000323",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1027",
+    "customerId" : "C0027",
+    "transactionId" : "T000338",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1028",
+    "customerId" : "C0028",
+    "transactionId" : "T000349",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1029",
+    "customerId" : "C0029",
+    "transactionId" : "T000363",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1030",
+    "customerId" : "C0030",
+    "transactionId" : "T000378",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1031",
+    "customerId" : "C0031",
+    "transactionId" : "T000388",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1032",
+    "customerId" : "C0032",
+    "transactionId" : "T000398",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1033",
+    "customerId" : "C0033",
+    "transactionId" : "T000413",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1034",
+    "customerId" : "C0034",
+    "transactionId" : "T000428",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1035",
+    "customerId" : "C0035",
+    "transactionId" : "T000440",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1036",
+    "customerId" : "C0036",
+    "transactionId" : "T000452",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1037",
+    "customerId" : "C0037",
+    "transactionId" : "T000468",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1038",
+    "customerId" : "C0038",
+    "transactionId" : "T000480",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1039",
+    "customerId" : "C0039",
+    "transactionId" : "T000494",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1040",
+    "customerId" : "C0040",
+    "transactionId" : "T000504",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1041",
+    "customerId" : "C0041",
+    "transactionId" : "T000518",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1042",
+    "customerId" : "C0042",
+    "transactionId" : "T000534",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1043",
+    "customerId" : "C0043",
+    "transactionId" : "T000547",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1044",
+    "customerId" : "C0044",
+    "transactionId" : "T000563",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1045",
+    "customerId" : "C0045",
+    "transactionId" : "T000575",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1046",
+    "customerId" : "C0046",
+    "transactionId" : "T000587",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1047",
+    "customerId" : "C0047",
+    "transactionId" : "T000597",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1048",
+    "customerId" : "C0048",
+    "transactionId" : "T000608",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1049",
+    "customerId" : "C0049",
+    "transactionId" : "T000621",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1050",
+    "customerId" : "C0050",
+    "transactionId" : "T000635",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1051",
+    "customerId" : "C0051",
+    "transactionId" : "T000647",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1052",
+    "customerId" : "C0052",
+    "transactionId" : "T000663",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1053",
+    "customerId" : "C0053",
+    "transactionId" : "T000673",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1054",
+    "customerId" : "C0054",
+    "transactionId" : "T000682",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1055",
+    "customerId" : "C0055",
+    "transactionId" : "T000696",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1056",
+    "customerId" : "C0056",
+    "transactionId" : "T000706",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1057",
+    "customerId" : "C0057",
+    "transactionId" : "T000718",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1058",
+    "customerId" : "C0058",
+    "transactionId" : "T000731",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1059",
+    "customerId" : "C0059",
+    "transactionId" : "T000743",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1060",
+    "customerId" : "C0060",
+    "transactionId" : "T000755",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1061",
+    "customerId" : "C0061",
+    "transactionId" : "T000769",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1062",
+    "customerId" : "C0062",
+    "transactionId" : "T000782",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1063",
+    "customerId" : "C0063",
+    "transactionId" : "T000795",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1064",
+    "customerId" : "C0064",
+    "transactionId" : "T000808",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1065",
+    "customerId" : "C0065",
+    "transactionId" : "T000817",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1066",
+    "customerId" : "C0066",
+    "transactionId" : "T000826",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1067",
+    "customerId" : "C0067",
+    "transactionId" : "T000835",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1068",
+    "customerId" : "C0068",
+    "transactionId" : "T000845",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1069",
+    "customerId" : "C0069",
+    "transactionId" : "T000854",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1070",
+    "customerId" : "C0070",
+    "transactionId" : "T000866",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1071",
+    "customerId" : "C0071",
+    "transactionId" : "T000881",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1072",
+    "customerId" : "C0072",
+    "transactionId" : "T000896",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1073",
+    "customerId" : "C0073",
+    "transactionId" : "T000912",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1074",
+    "customerId" : "C0074",
+    "transactionId" : "T000922",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1075",
+    "customerId" : "C0075",
+    "transactionId" : "T000935",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1076",
+    "customerId" : "C0076",
+    "transactionId" : "T000951",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1077",
+    "customerId" : "C0077",
+    "transactionId" : "T000963",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1078",
+    "customerId" : "C0078",
+    "transactionId" : "T000975",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1079",
+    "customerId" : "C0079",
+    "transactionId" : "T000987",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1080",
+    "customerId" : "C0080",
+    "transactionId" : "T001000",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1081",
+    "customerId" : "C0081",
+    "transactionId" : "T001016",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1082",
+    "customerId" : "C0082",
+    "transactionId" : "T001027",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1083",
+    "customerId" : "C0083",
+    "transactionId" : "T001041",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1084",
+    "customerId" : "C0084",
+    "transactionId" : "T001053",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1085",
+    "customerId" : "C0085",
+    "transactionId" : "T001069",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1086",
+    "customerId" : "C0086",
+    "transactionId" : "T001085",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1087",
+    "customerId" : "C0087",
+    "transactionId" : "T001101",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1088",
+    "customerId" : "C0088",
+    "transactionId" : "T001112",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1089",
+    "customerId" : "C0089",
+    "transactionId" : "T001124",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  }, {
+    "caseId" : "case-1090",
+    "customerId" : "C0090",
+    "transactionId" : "T001138",
+    "raisedAt" : "2026-12-01T10:10:00Z"
+  } ],
+  "answers" : {
+    "changes" : [ {
+      "plant" : "LATE_NEW_PHONE",
+      "caseId" : "case-1001",
+      "customerId" : "C0001",
+      "source" : "devices",
+      "key" : "D000009",
+      "revision" : 1,
+      "features" : [ "new_device" ]
+    }, {
+      "plant" : "LATE_NEW_PHONE",
+      "caseId" : "case-1002",
+      "customerId" : "C0002",
+      "source" : "devices",
+      "key" : "D000018",
+      "revision" : 1,
+      "features" : [ "new_device" ]
+    }, {
+      "plant" : "LATE_NEW_PHONE",
+      "caseId" : "case-1003",
+      "customerId" : "C0003",
+      "source" : "devices",
+      "key" : "D000027",
+      "revision" : 1,
+      "features" : [ "new_device" ]
+    }, {
+      "plant" : "LATE_NEW_PHONE",
+      "caseId" : "case-1004",
+      "customerId" : "C0004",
+      "source" : "devices",
+      "key" : "D000036",
+      "revision" : 1,
+      "features" : [ "new_device" ]
+    }, {
+      "plant" : "LATE_NEW_PHONE",
+      "caseId" : "case-1005",
+      "customerId" : "C0005",
+      "source" : "devices",
+      "key" : "D000045",
+      "revision" : 1,
+      "features" : [ "new_device" ]
+    }, {
+      "plant" : "LATE_NEW_PHONE",
+      "caseId" : "case-1006",
+      "customerId" : "C0006",
+      "source" : "devices",
+      "key" : "D000054",
+      "revision" : 1,
+      "features" : [ "new_device" ]
+    }, {
+      "plant" : "LATE_NEW_PHONE",
+      "caseId" : "case-1007",
+      "customerId" : "C0007",
+      "source" : "devices",
+      "key" : "D000063",
+      "revision" : 1,
+      "features" : [ "new_device" ]
+    }, {
+      "plant" : "LATE_NEW_PHONE",
+      "caseId" : "case-1008",
+      "customerId" : "C0008",
+      "source" : "devices",
+      "key" : "D000072",
+      "revision" : 1,
+      "features" : [ "new_device" ]
+    }, {
+      "plant" : "LATE_NEW_PHONE",
+      "caseId" : "case-1009",
+      "customerId" : "C0009",
+      "source" : "devices",
+      "key" : "D000081",
+      "revision" : 1,
+      "features" : [ "new_device" ]
+    }, {
+      "plant" : "LATE_NEW_PHONE",
+      "caseId" : "case-1010",
+      "customerId" : "C0010",
+      "source" : "devices",
+      "key" : "D000090",
+      "revision" : 1,
+      "features" : [ "new_device" ]
+    }, {
+      "plant" : "LATE_OLD_PHONE",
+      "caseId" : "case-1011",
+      "customerId" : "C0011",
+      "source" : "devices",
+      "key" : "D000100",
+      "revision" : 1,
+      "features" : [ "new_device" ]
+    }, {
+      "plant" : "LATE_OLD_PHONE",
+      "caseId" : "case-1012",
+      "customerId" : "C0012",
+      "source" : "devices",
+      "key" : "D000110",
+      "revision" : 1,
+      "features" : [ "new_device" ]
+    }, {
+      "plant" : "LATE_OLD_PHONE",
+      "caseId" : "case-1013",
+      "customerId" : "C0013",
+      "source" : "devices",
+      "key" : "D000120",
+      "revision" : 1,
+      "features" : [ "new_device" ]
+    }, {
+      "plant" : "LATE_OLD_PHONE",
+      "caseId" : "case-1014",
+      "customerId" : "C0014",
+      "source" : "devices",
+      "key" : "D000130",
+      "revision" : 1,
+      "features" : [ "new_device" ]
+    }, {
+      "plant" : "LATE_OLD_PHONE",
+      "caseId" : "case-1015",
+      "customerId" : "C0015",
+      "source" : "devices",
+      "key" : "D000140",
+      "revision" : 1,
+      "features" : [ "new_device" ]
+    }, {
+      "plant" : "LATE_OLD_PHONE",
+      "caseId" : "case-1016",
+      "customerId" : "C0016",
+      "source" : "devices",
+      "key" : "D000150",
+      "revision" : 1,
+      "features" : [ "new_device" ]
+    }, {
+      "plant" : "LATE_OLD_PHONE",
+      "caseId" : "case-1017",
+      "customerId" : "C0017",
+      "source" : "devices",
+      "key" : "D000160",
+      "revision" : 1,
+      "features" : [ "new_device" ]
+    }, {
+      "plant" : "LATE_OLD_PHONE",
+      "caseId" : "case-1018",
+      "customerId" : "C0018",
+      "source" : "devices",
+      "key" : "D000170",
+      "revision" : 1,
+      "features" : [ "new_device" ]
+    }, {
+      "plant" : "LATE_OLD_PHONE",
+      "caseId" : "case-1019",
+      "customerId" : "C0019",
+      "source" : "devices",
+      "key" : "D000180",
+      "revision" : 1,
+      "features" : [ "new_device" ]
+    }, {
+      "plant" : "LATE_OLD_PHONE",
+      "caseId" : "case-1020",
+      "customerId" : "C0020",
+      "source" : "devices",
+      "key" : "D000190",
+      "revision" : 1,
+      "features" : [ "new_device" ]
+    }, {
+      "plant" : "CORRECTED_AMOUNT",
+      "caseId" : "case-1021",
+      "customerId" : "C0021",
+      "source" : "transactions",
+      "key" : "T000256",
+      "revision" : 2,
+      "features" : [ "avg_amount_30d" ]
+    }, {
+      "plant" : "CORRECTED_AMOUNT",
+      "caseId" : "case-1022",
+      "customerId" : "C0022",
+      "source" : "transactions",
+      "key" : "T000272",
+      "revision" : 2,
+      "features" : [ "avg_amount_30d" ]
+    }, {
+      "plant" : "CORRECTED_AMOUNT",
+      "caseId" : "case-1023",
+      "customerId" : "C0023",
+      "source" : "transactions",
+      "key" : "T000282",
+      "revision" : 2,
+      "features" : [ "avg_amount_30d" ]
+    }, {
+      "plant" : "CORRECTED_AMOUNT",
+      "caseId" : "case-1024",
+      "customerId" : "C0024",
+      "source" : "transactions",
+      "key" : "T000295",
+      "revision" : 2,
+      "features" : [ "avg_amount_30d" ]
+    }, {
+      "plant" : "CORRECTED_AMOUNT",
+      "caseId" : "case-1025",
+      "customerId" : "C0025",
+      "source" : "transactions",
+      "key" : "T000307",
+      "revision" : 2,
+      "features" : [ "avg_amount_30d" ]
+    }, {
+      "plant" : "CORRECTED_AMOUNT",
+      "caseId" : "case-1026",
+      "customerId" : "C0026",
+      "source" : "transactions",
+      "key" : "T000321",
+      "revision" : 2,
+      "features" : [ "avg_amount_30d" ]
+    }, {
+      "plant" : "CORRECTED_AMOUNT",
+      "caseId" : "case-1027",
+      "customerId" : "C0027",
+      "source" : "transactions",
+      "key" : "T000336",
+      "revision" : 2,
+      "features" : [ "avg_amount_30d" ]
+    }, {
+      "plant" : "CORRECTED_AMOUNT",
+      "caseId" : "case-1028",
+      "customerId" : "C0028",
+      "source" : "transactions",
+      "key" : "T000347",
+      "revision" : 2,
+      "features" : [ "avg_amount_30d" ]
+    }, {
+      "plant" : "CORRECTED_AMOUNT",
+      "caseId" : "case-1029",
+      "customerId" : "C0029",
+      "source" : "transactions",
+      "key" : "T000361",
+      "revision" : 2,
+      "features" : [ "avg_amount_30d" ]
+    }, {
+      "plant" : "CORRECTED_AMOUNT",
+      "caseId" : "case-1030",
+      "customerId" : "C0030",
+      "source" : "transactions",
+      "key" : "T000376",
+      "revision" : 2,
+      "features" : [ "avg_amount_30d" ]
+    }, {
+      "plant" : "WITHDRAWN_DUPLICATE",
+      "caseId" : "case-1031",
+      "customerId" : "C0031",
+      "source" : "transactions",
+      "key" : "T000387",
+      "revision" : 2,
+      "features" : [ "txn_count_24h", "avg_amount_30d" ]
+    }, {
+      "plant" : "WITHDRAWN_DUPLICATE",
+      "caseId" : "case-1032",
+      "customerId" : "C0032",
+      "source" : "transactions",
+      "key" : "T000397",
+      "revision" : 2,
+      "features" : [ "txn_count_24h", "avg_amount_30d" ]
+    }, {
+      "plant" : "WITHDRAWN_DUPLICATE",
+      "caseId" : "case-1033",
+      "customerId" : "C0033",
+      "source" : "transactions",
+      "key" : "T000412",
+      "revision" : 2,
+      "features" : [ "txn_count_24h", "avg_amount_30d" ]
+    }, {
+      "plant" : "WITHDRAWN_DUPLICATE",
+      "caseId" : "case-1034",
+      "customerId" : "C0034",
+      "source" : "transactions",
+      "key" : "T000427",
+      "revision" : 2,
+      "features" : [ "txn_count_24h", "avg_amount_30d" ]
+    }, {
+      "plant" : "WITHDRAWN_DUPLICATE",
+      "caseId" : "case-1035",
+      "customerId" : "C0035",
+      "source" : "transactions",
+      "key" : "T000439",
+      "revision" : 2,
+      "features" : [ "txn_count_24h", "avg_amount_30d" ]
+    }, {
+      "plant" : "WITHDRAWN_DUPLICATE",
+      "caseId" : "case-1036",
+      "customerId" : "C0036",
+      "source" : "transactions",
+      "key" : "T000451",
+      "revision" : 2,
+      "features" : [ "txn_count_24h", "avg_amount_30d" ]
+    }, {
+      "plant" : "WITHDRAWN_DUPLICATE",
+      "caseId" : "case-1037",
+      "customerId" : "C0037",
+      "source" : "transactions",
+      "key" : "T000467",
+      "revision" : 2,
+      "features" : [ "txn_count_24h", "avg_amount_30d" ]
+    }, {
+      "plant" : "WITHDRAWN_DUPLICATE",
+      "caseId" : "case-1038",
+      "customerId" : "C0038",
+      "source" : "transactions",
+      "key" : "T000479",
+      "revision" : 2,
+      "features" : [ "txn_count_24h", "avg_amount_30d" ]
+    }, {
+      "plant" : "WITHDRAWN_DUPLICATE",
+      "caseId" : "case-1039",
+      "customerId" : "C0039",
+      "source" : "transactions",
+      "key" : "T000493",
+      "revision" : 2,
+      "features" : [ "txn_count_24h", "avg_amount_30d" ]
+    }, {
+      "plant" : "WITHDRAWN_DUPLICATE",
+      "caseId" : "case-1040",
+      "customerId" : "C0040",
+      "source" : "transactions",
+      "key" : "T000503",
+      "revision" : 2,
+      "features" : [ "txn_count_24h", "avg_amount_30d" ]
+    }, {
+      "plant" : "LATE_FOREIGN_PAYMENT",
+      "caseId" : "case-1041",
+      "customerId" : "C0041",
+      "source" : "transactions",
+      "key" : "T000519",
+      "revision" : 1,
+      "features" : [ "avg_amount_30d", "countries_7d" ]
+    }, {
+      "plant" : "LATE_FOREIGN_PAYMENT",
+      "caseId" : "case-1042",
+      "customerId" : "C0042",
+      "source" : "transactions",
+      "key" : "T000535",
+      "revision" : 1,
+      "features" : [ "avg_amount_30d", "countries_7d" ]
+    }, {
+      "plant" : "LATE_FOREIGN_PAYMENT",
+      "caseId" : "case-1043",
+      "customerId" : "C0043",
+      "source" : "transactions",
+      "key" : "T000548",
+      "revision" : 1,
+      "features" : [ "avg_amount_30d", "countries_7d" ]
+    }, {
+      "plant" : "LATE_FOREIGN_PAYMENT",
+      "caseId" : "case-1044",
+      "customerId" : "C0044",
+      "source" : "transactions",
+      "key" : "T000564",
+      "revision" : 1,
+      "features" : [ "avg_amount_30d", "countries_7d" ]
+    }, {
+      "plant" : "LATE_FOREIGN_PAYMENT",
+      "caseId" : "case-1045",
+      "customerId" : "C0045",
+      "source" : "transactions",
+      "key" : "T000576",
+      "revision" : 1,
+      "features" : [ "avg_amount_30d", "countries_7d" ]
+    }, {
+      "plant" : "LATE_FOREIGN_PAYMENT",
+      "caseId" : "case-1046",
+      "customerId" : "C0046",
+      "source" : "transactions",
+      "key" : "T000588",
+      "revision" : 1,
+      "features" : [ "avg_amount_30d", "countries_7d" ]
+    }, {
+      "plant" : "LATE_FOREIGN_PAYMENT",
+      "caseId" : "case-1047",
+      "customerId" : "C0047",
+      "source" : "transactions",
+      "key" : "T000598",
+      "revision" : 1,
+      "features" : [ "avg_amount_30d", "countries_7d" ]
+    }, {
+      "plant" : "LATE_FOREIGN_PAYMENT",
+      "caseId" : "case-1048",
+      "customerId" : "C0048",
+      "source" : "transactions",
+      "key" : "T000609",
+      "revision" : 1,
+      "features" : [ "avg_amount_30d", "countries_7d" ]
+    }, {
+      "plant" : "LATE_FOREIGN_PAYMENT",
+      "caseId" : "case-1049",
+      "customerId" : "C0049",
+      "source" : "transactions",
+      "key" : "T000622",
+      "revision" : 1,
+      "features" : [ "avg_amount_30d", "countries_7d" ]
+    }, {
+      "plant" : "LATE_FOREIGN_PAYMENT",
+      "caseId" : "case-1050",
+      "customerId" : "C0050",
+      "source" : "transactions",
+      "key" : "T000636",
+      "revision" : 1,
+      "features" : [ "avg_amount_30d", "countries_7d" ]
+    }, {
+      "plant" : "MOVED_TO_ANOTHER_CUSTOMER",
+      "caseId" : "case-1051",
+      "customerId" : "C0051",
+      "source" : "transactions",
+      "key" : "T000646",
+      "revision" : 2,
+      "features" : [ "txn_count_24h", "avg_amount_30d" ]
+    }, {
+      "plant" : "MOVED_TO_ANOTHER_CUSTOMER",
+      "caseId" : "case-1052",
+      "customerId" : "C0052",
+      "source" : "transactions",
+      "key" : "T000662",
+      "revision" : 2,
+      "features" : [ "txn_count_24h", "avg_amount_30d" ]
+    }, {
+      "plant" : "MOVED_TO_ANOTHER_CUSTOMER",
+      "caseId" : "case-1053",
+      "customerId" : "C0053",
+      "source" : "transactions",
+      "key" : "T000672",
+      "revision" : 2,
+      "features" : [ "txn_count_24h", "avg_amount_30d" ]
+    }, {
+      "plant" : "MOVED_TO_ANOTHER_CUSTOMER",
+      "caseId" : "case-1054",
+      "customerId" : "C0054",
+      "source" : "transactions",
+      "key" : "T000681",
+      "revision" : 2,
+      "features" : [ "txn_count_24h", "avg_amount_30d" ]
+    }, {
+      "plant" : "MOVED_TO_ANOTHER_CUSTOMER",
+      "caseId" : "case-1055",
+      "customerId" : "C0055",
+      "source" : "transactions",
+      "key" : "T000695",
+      "revision" : 2,
+      "features" : [ "txn_count_24h", "avg_amount_30d" ]
+    }, {
+      "plant" : "MOVED_TO_ANOTHER_CUSTOMER",
+      "caseId" : "case-1056",
+      "customerId" : "C0056",
+      "source" : "transactions",
+      "key" : "T000705",
+      "revision" : 2,
+      "features" : [ "txn_count_24h", "avg_amount_30d" ]
+    }, {
+      "plant" : "MOVED_TO_ANOTHER_CUSTOMER",
+      "caseId" : "case-1057",
+      "customerId" : "C0057",
+      "source" : "transactions",
+      "key" : "T000717",
+      "revision" : 2,
+      "features" : [ "txn_count_24h", "avg_amount_30d" ]
+    }, {
+      "plant" : "MOVED_TO_ANOTHER_CUSTOMER",
+      "caseId" : "case-1058",
+      "customerId" : "C0058",
+      "source" : "transactions",
+      "key" : "T000730",
+      "revision" : 2,
+      "features" : [ "txn_count_24h", "avg_amount_30d" ]
+    }, {
+      "plant" : "MOVED_TO_ANOTHER_CUSTOMER",
+      "caseId" : "case-1059",
+      "customerId" : "C0059",
+      "source" : "transactions",
+      "key" : "T000742",
+      "revision" : 2,
+      "features" : [ "txn_count_24h", "avg_amount_30d" ]
+    }, {
+      "plant" : "MOVED_TO_ANOTHER_CUSTOMER",
+      "caseId" : "case-1060",
+      "customerId" : "C0060",
+      "source" : "transactions",
+      "key" : "T000754",
+      "revision" : 2,
+      "features" : [ "txn_count_24h", "avg_amount_30d" ]
+    }, {
+      "plant" : "CORRECTED_MERCHANT",
+      "caseId" : "case-1061",
+      "customerId" : "C0061",
+      "source" : "transactions",
+      "key" : "T000768",
+      "revision" : 2,
+      "features" : [ ]
+    }, {
+      "plant" : "CORRECTED_MERCHANT",
+      "caseId" : "case-1062",
+      "customerId" : "C0062",
+      "source" : "transactions",
+      "key" : "T000781",
+      "revision" : 2,
+      "features" : [ ]
+    }, {
+      "plant" : "CORRECTED_MERCHANT",
+      "caseId" : "case-1063",
+      "customerId" : "C0063",
+      "source" : "transactions",
+      "key" : "T000794",
+      "revision" : 2,
+      "features" : [ ]
+    }, {
+      "plant" : "CORRECTED_MERCHANT",
+      "caseId" : "case-1064",
+      "customerId" : "C0064",
+      "source" : "transactions",
+      "key" : "T000807",
+      "revision" : 2,
+      "features" : [ ]
+    }, {
+      "plant" : "CORRECTED_MERCHANT",
+      "caseId" : "case-1065",
+      "customerId" : "C0065",
+      "source" : "transactions",
+      "key" : "T000816",
+      "revision" : 2,
+      "features" : [ ]
+    }, {
+      "plant" : "CORRECTED_MERCHANT",
+      "caseId" : "case-1066",
+      "customerId" : "C0066",
+      "source" : "transactions",
+      "key" : "T000825",
+      "revision" : 2,
+      "features" : [ ]
+    }, {
+      "plant" : "CORRECTED_MERCHANT",
+      "caseId" : "case-1067",
+      "customerId" : "C0067",
+      "source" : "transactions",
+      "key" : "T000834",
+      "revision" : 2,
+      "features" : [ ]
+    }, {
+      "plant" : "CORRECTED_MERCHANT",
+      "caseId" : "case-1068",
+      "customerId" : "C0068",
+      "source" : "transactions",
+      "key" : "T000844",
+      "revision" : 2,
+      "features" : [ ]
+    }, {
+      "plant" : "CORRECTED_MERCHANT",
+      "caseId" : "case-1069",
+      "customerId" : "C0069",
+      "source" : "transactions",
+      "key" : "T000853",
+      "revision" : 2,
+      "features" : [ ]
+    }, {
+      "plant" : "CORRECTED_MERCHANT",
+      "caseId" : "case-1070",
+      "customerId" : "C0070",
+      "source" : "transactions",
+      "key" : "T000865",
+      "revision" : 2,
+      "features" : [ ]
+    }, {
+      "plant" : "LATE_BUT_TOO_OLD",
+      "caseId" : "case-1071",
+      "customerId" : "C0071",
+      "source" : "transactions",
+      "key" : "T000882",
+      "revision" : 1,
+      "features" : [ ]
+    }, {
+      "plant" : "LATE_BUT_TOO_OLD",
+      "caseId" : "case-1072",
+      "customerId" : "C0072",
+      "source" : "transactions",
+      "key" : "T000897",
+      "revision" : 1,
+      "features" : [ ]
+    }, {
+      "plant" : "LATE_BUT_TOO_OLD",
+      "caseId" : "case-1073",
+      "customerId" : "C0073",
+      "source" : "transactions",
+      "key" : "T000913",
+      "revision" : 1,
+      "features" : [ ]
+    }, {
+      "plant" : "LATE_BUT_TOO_OLD",
+      "caseId" : "case-1074",
+      "customerId" : "C0074",
+      "source" : "transactions",
+      "key" : "T000923",
+      "revision" : 1,
+      "features" : [ ]
+    }, {
+      "plant" : "LATE_BUT_TOO_OLD",
+      "caseId" : "case-1075",
+      "customerId" : "C0075",
+      "source" : "transactions",
+      "key" : "T000936",
+      "revision" : 1,
+      "features" : [ ]
+    }, {
+      "plant" : "LATE_BUT_TOO_OLD",
+      "caseId" : "case-1076",
+      "customerId" : "C0076",
+      "source" : "transactions",
+      "key" : "T000952",
+      "revision" : 1,
+      "features" : [ ]
+    }, {
+      "plant" : "LATE_BUT_TOO_OLD",
+      "caseId" : "case-1077",
+      "customerId" : "C0077",
+      "source" : "transactions",
+      "key" : "T000964",
+      "revision" : 1,
+      "features" : [ ]
+    }, {
+      "plant" : "LATE_BUT_TOO_OLD",
+      "caseId" : "case-1078",
+      "customerId" : "C0078",
+      "source" : "transactions",
+      "key" : "T000976",
+      "revision" : 1,
+      "features" : [ ]
+    }, {
+      "plant" : "LATE_BUT_TOO_OLD",
+      "caseId" : "case-1079",
+      "customerId" : "C0079",
+      "source" : "transactions",
+      "key" : "T000988",
+      "revision" : 1,
+      "features" : [ ]
+    }, {
+      "plant" : "LATE_BUT_TOO_OLD",
+      "caseId" : "case-1080",
+      "customerId" : "C0080",
+      "source" : "transactions",
+      "key" : "T001001",
+      "revision" : 1,
+      "features" : [ ]
+    } ],
+    "bad" : [ {
+      "source" : "transactions",
+      "key" : "T002517",
+      "problem" : "amount"
+    }, {
+      "source" : "transactions",
+      "key" : "T002518",
+      "problem" : "amount"
+    }, {
+      "source" : "transactions",
+      "key" : "T002519",
+      "problem" : "currency"
+    }, {
+      "source" : "transactions",
+      "key" : "T002520",
+      "problem" : "well_formed"
+    }, {
+      "source" : "transactions",
+      "key" : "T002521",
+      "problem" : "well_formed"
+    }, {
+      "source" : "devices",
+      "key" : null,
+      "problem" : "readable"
+    }, {
+      "source" : "transactions",
+      "key" : null,
+      "problem" : "readable"
+    } ],
+    "repeats" : 45,
+    "goodBefore" : 4306
+  },
+  "asOf" : "2026-12-01T10:10:00Z"
+}
