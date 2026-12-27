@@ -1,0 +1,20 @@
+FROM python:3.12-slim AS build
+COPY --from=ghcr.io/astral-sh/uv:0.13.15 /uv /bin/uv
+ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PROJECT_ENVIRONMENT=/venv
+WORKDIR /src
+COPY pyproject.toml uv.lock README.md ./
+RUN uv sync --locked --no-default-groups --extra feast --no-install-project
+COPY capsule capsule
+RUN uv sync --locked --no-default-groups --extra feast --no-editable
+
+FROM python:3.12-slim
+RUN useradd --system --uid 10001 capsule
+COPY --from=build /venv /venv
+WORKDIR /app
+COPY contexts contexts
+COPY generated generated
+ENV PATH=/venv/bin:$PATH PYTHONUNBUFFERED=1
+USER 10001
+EXPOSE 8000
+ENTRYPOINT ["capsule"]
+CMD ["serve", "--host", "0.0.0.0"]
