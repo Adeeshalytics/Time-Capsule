@@ -27,12 +27,14 @@ from capsule.settings import (
     kafka_servers,
     key_file,
     lineage_url,
+    notice_hosts,
     object_client,
 )
 from capsule.tracing import start_exporting
 
 if TYPE_CHECKING:
     from capsule.agents.run import FraudAgent, Progress
+    from capsule.auditor import Records, Writer
     from capsule.ingest.pipeline import Ingester
 
 app = typer.Typer(no_args_is_help=True, add_completion=False, pretty_exceptions_enable=False)
@@ -47,6 +49,10 @@ review = typer.Typer(no_args_is_help=True, help="Decide what a replay would chan
 app.add_typer(review, name="review")
 policies = typer.Typer(no_args_is_help=True, help="Keep policy documents and who may read them.")
 app.add_typer(policies, name="policies")
+auditor = typer.Typer(no_args_is_help=True, help="Ask why a decision was made.")
+app.add_typer(auditor, name="auditor")
+notices = typer.Typer(no_args_is_help=True, help="Recall notices that could not be delivered.")
+app.add_typer(notices, name="notices")
 
 Person = Annotated[str, typer.Option(help="Who decided")]
 Note = Annotated[str, typer.Option(help="Why")]
@@ -292,15 +298,95 @@ def worker(
     every: Annotated[float, typer.Option(help="Seconds to wait when there is no work")] = 1.0,
     model: ModelName = "rules",
 ) -> None:
-    """Do the impact searches and replays asked for through the API."""
+    """Do the impact searches and replays asked for through the API, and send recall notices."""
+    import httpx
+
     from capsule.agents.model import open_model
+    from capsule.notices import Courier, NoticeKey
     from capsule.work import Worker, handlers
 
-    stop, verifier = _stop_on_signal(), _keys().signer.verifier
-    jobs = Worker(app_url(), handlers(lambda: open_model(model), verifier, embedder()))
-    while not stop.is_set():
-        if not jobs.do_one():
-            stop.wait(every)
+    stop, signer = _stop_on_signal(), _keys().signer
+    jobs = Worker(app_url(), handlers(lambda: open_model(model), signer.verifier, embedder()))
+    key = NoticeKey.from_secret(signer.key.private_bytes_raw())
+    with httpx.Client(timeout=10, follow_redirects=False) as http:
+        courier = Courier(app_url(), key, http, notice_hosts())
+        while not stop.is_set():
+            # Both get a turn, so a long queue of one never holds up the other.
+            worked, sent = jobs.do_one(), courier.send_one()
+            if not worked and not sent:
+                stop.wait(every)
+
+
+@notices.command("dead")
+def show_dead_notices() -> None:
+    """Show notices that were given up on."""
+    from capsule.notices import dead_notices
+
+    with psycopg.connect(app_url(), autocommit=True) as connection:
+        found = dead_notices(connection)
+    for notice in found:
+        typer.echo(f"{notice.id}  {notice.url}  {notice.last_error} after {notice.attempts} tries")
+    if not found:
+        typer.echo("Every notice was delivered or is still being tried")
+
+
+@notices.command("resend")
+def resend_notices(
+    notice: Annotated[UUID | None, typer.Argument(help="Leave out for all of them")] = None,
+) -> None:
+    """Try dead notices again."""
+    from capsule.notices import resend
+
+    with psycopg.connect(app_url(), autocommit=True) as connection:
+        typer.echo(f"{resend(connection, notice)} notices will be tried again")
+
+
+@auditor.command("ask")
+def ask_auditor(question: str, api: Api = API, model: ModelName = "rules") -> None:
+    """Ask about one case, such as: why was case 1001 cleared?"""
+    import asyncio
+
+    from capsule.agents.client import ApiError
+    from capsule.auditor import ask
+
+    try:
+        answer = asyncio.run(ask(question, _records(api), _writer(model)))
+    except ApiError as error:
+        typer.echo(str(error), err=True)
+        raise typer.Exit(1) from error
+    typer.echo(answer.text)
+
+
+@auditor.command("serve")
+def serve_auditor(
+    host: str = "127.0.0.1",
+    port: int = 8001,
+    url: Annotated[str, typer.Option(help="The address other agents use")] = "",
+    api: Api = API,
+    model: ModelName = "rules",
+) -> None:
+    """Let other agents ask questions over A2A."""
+    import uvicorn
+
+    from capsule.api.main import limiter_from_environment, tokens_from_environment
+    from capsule.auditor.server import Auditor, create_auditor
+
+    start_exporting("auditor")
+    served = create_auditor(
+        url or f"http://{host}:{port}/",
+        Auditor(api, _writer(model)),
+        tokens_from_environment(_keys()),
+        limiter_from_environment(),
+    )
+    uvicorn.run(served, host=host, port=port, log_config=None)
+
+
+@auditor.command("tools")
+def serve_tools(api: Api = API) -> None:
+    """Serve the read-only MCP tools over standard input and output."""
+    from capsule.auditor import tool_server
+
+    tool_server(_records(api)).run()
 
 
 @policies.command("load")
@@ -566,6 +652,23 @@ def diff(old_lock: Path) -> None:
         typer.echo("No changes")
     if any(change.verdict is Verdict.BREAKING for change in changes):
         raise typer.Exit(1)
+
+
+def _records(api: str) -> "Records":
+    from capsule.agents.run import client_token
+    from capsule.api.main import local_tokens
+    from capsule.auditor import Records
+
+    token = client_token(os.environ.get("CAPSULE_TOKEN")) or local_tokens(_keys()).issue(
+        "auditor", ["receipts:read"], timedelta(hours=1)
+    )
+    return Records(api, token)
+
+
+def _writer(model: str) -> "Writer":
+    from capsule.auditor import ChatWriter, PlainWriter
+
+    return PlainWriter() if model == "rules" else ChatWriter(model)
 
 
 def _agent(api: str, model: str) -> AbstractContextManager["FraudAgent"]:

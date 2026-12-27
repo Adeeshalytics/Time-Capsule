@@ -65,6 +65,7 @@ class Explanation:
     """Whether the customer's personal data was destroyed, so not everything can be shown."""
     known_up_to: int
     true_up_to: int
+    receipt_ids: list[UUID]
     features: list[FeatureAnswer]
     passages: list[ShownPassage]
     dropped_citations: list[str]
@@ -115,6 +116,7 @@ def explain(connection: Connection, decision_id: UUID, verifier: Verifier) -> Ex
         erased=_erased(connection, body["customer_id"]),
         known_up_to=known_up_to,
         true_up_to=true_up_to,
+        receipt_ids=[receipt_id for receipt_id, _ in receipts],
         features=[
             _answer(connection, item, body["customer_id"], decided_at, known_up_to, true_up_to)
             for _, item in sorted(items.items())
