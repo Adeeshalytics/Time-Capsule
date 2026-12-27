@@ -1,0 +1,12 @@
+// Generated from {{ context.name }} {{ context.version }}. Do not edit.
+
+export const CONTEXT_NAME = "{{ context.name }}";
+export const CONTEXT_HASH = "{{ lock.hash }}";
+
+/** Facts for one customer. Null means missing or too old, never zero. */
+export interface {{ class_name }} {
+{% for name, feature in features %}
+  /** {{ describe(name, feature) }}.{{ " Exact decimal, as text." if feature.value_type == "decimal" }} */
+  {{ name }}: {{ typescript_types[feature.value_type] }} | null;
+{% endfor %}
+}

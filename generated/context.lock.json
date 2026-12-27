@@ -1,0 +1,151 @@
+{
+  "definition": {
+    "access": {
+      "auditor": {
+        "documents": [],
+        "features": [],
+        "receipts": "read"
+      },
+      "fraud-agent": {
+        "documents": [
+          "fraud-policy"
+        ],
+        "features": "all",
+        "receipts": null
+      }
+    },
+    "apiVersion": "context/v1",
+    "documents": {
+      "fraud-policy": {
+        "path": "policies/",
+        "top_k": 5
+      }
+    },
+    "entity": "customer_id",
+    "features": {
+      "avg_amount_30d": {
+        "column": "amount_lkr",
+        "compute": "avg",
+        "from": "transactions",
+        "max_age": "1d",
+        "version": 1,
+        "window": "30d"
+      },
+      "countries_7d": {
+        "column": "country",
+        "compute": "count_distinct",
+        "from": "transactions",
+        "max_age": "1d",
+        "version": 1,
+        "window": "7d"
+      },
+      "new_device": {
+        "column": "device_id",
+        "compute": "first_seen_within",
+        "from": "devices",
+        "max_age": "15m",
+        "version": 1,
+        "window": "1d"
+      },
+      "txn_count_24h": {
+        "column": null,
+        "compute": "count",
+        "from": "transactions",
+        "max_age": "15m",
+        "version": 1,
+        "window": "1d"
+      }
+    },
+    "name": "fraud-context",
+    "personal_data": [
+      "name",
+      "phone",
+      "account_number"
+    ],
+    "sources": {
+      "customers": {
+        "checks": [],
+        "columns": {
+          "account_number": "text",
+          "name": "text",
+          "phone": "text",
+          "segment": "text"
+        },
+        "event_time": "updated_at",
+        "key": "profile_id",
+        "max_bad_rows": "2%",
+        "topic": "bank.customers"
+      },
+      "devices": {
+        "checks": [
+          {
+            "column": "device_id",
+            "rule": "present",
+            "value": null,
+            "values": null
+          }
+        ],
+        "columns": {
+          "device_id": "text"
+        },
+        "event_time": "seen_at",
+        "key": "device_event_id",
+        "max_bad_rows": "2%",
+        "topic": "bank.devices"
+      },
+      "transactions": {
+        "checks": [
+          {
+            "column": "amount",
+            "rule": "greater_than",
+            "value": 0,
+            "values": null
+          },
+          {
+            "column": "currency",
+            "rule": "in",
+            "value": null,
+            "values": [
+              "LKR",
+              "USD",
+              "EUR"
+            ]
+          },
+          {
+            "column": "amount_lkr",
+            "rule": "greater_than",
+            "value": 0,
+            "values": null
+          },
+          {
+            "column": "country",
+            "rule": "present",
+            "value": null,
+            "values": null
+          }
+        ],
+        "columns": {
+          "amount": "decimal",
+          "amount_lkr": "decimal",
+          "country": "text",
+          "currency": "text",
+          "merchant": "text"
+        },
+        "event_time": "occurred_at",
+        "key": "transaction_id",
+        "max_bad_rows": "2%",
+        "topic": "bank.transactions"
+      }
+    },
+    "version": "1.0.0"
+  },
+  "features": {
+    "avg_amount_30d": "3536390a01072c9bc7b98324649a5e2dce53af1980b168a54f887f47de102b5c",
+    "countries_7d": "30c6b98bae28c4bcd63391e5d4a156bce0fa62cc44d2aebaee912e3e90419ee1",
+    "new_device": "36a1f228d42c7c55439809edccf9f01820e8ab1c2885bfd6a6f77200ea4f8b13",
+    "txn_count_24h": "fb9360c6e5bec89d312623ece3a689f729aa8d63a38258554126b73eac73099e"
+  },
+  "hash": "7ed799fdfc6c7e7cf6c339dcdbaa4f6a8616285bed31f233cebb169fb0903d1c",
+  "name": "fraud-context",
+  "version": "1.0.0"
+}
