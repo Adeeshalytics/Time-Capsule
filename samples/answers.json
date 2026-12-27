@@ -698,7 +698,7 @@
       "source" : "transactions",
       "key" : "T000387",
       "revision" : 2,
-      "features" : [ "txn_count_24h", "avg_amount_30d" ]
+      "features" : [ "avg_amount_30d", "txn_count_24h" ]
     }, {
       "plant" : "WITHDRAWN_DUPLICATE",
       "caseId" : "case-1032",
@@ -706,7 +706,7 @@
       "source" : "transactions",
       "key" : "T000397",
       "revision" : 2,
-      "features" : [ "txn_count_24h", "avg_amount_30d" ]
+      "features" : [ "avg_amount_30d", "txn_count_24h" ]
     }, {
       "plant" : "WITHDRAWN_DUPLICATE",
       "caseId" : "case-1033",
@@ -714,7 +714,7 @@
       "source" : "transactions",
       "key" : "T000412",
       "revision" : 2,
-      "features" : [ "txn_count_24h", "avg_amount_30d" ]
+      "features" : [ "avg_amount_30d", "txn_count_24h" ]
     }, {
       "plant" : "WITHDRAWN_DUPLICATE",
       "caseId" : "case-1034",
@@ -722,7 +722,7 @@
       "source" : "transactions",
       "key" : "T000427",
       "revision" : 2,
-      "features" : [ "txn_count_24h", "avg_amount_30d" ]
+      "features" : [ "avg_amount_30d", "txn_count_24h" ]
     }, {
       "plant" : "WITHDRAWN_DUPLICATE",
       "caseId" : "case-1035",
@@ -730,7 +730,7 @@
       "source" : "transactions",
       "key" : "T000439",
       "revision" : 2,
-      "features" : [ "txn_count_24h", "avg_amount_30d" ]
+      "features" : [ "avg_amount_30d", "txn_count_24h" ]
     }, {
       "plant" : "WITHDRAWN_DUPLICATE",
       "caseId" : "case-1036",
@@ -738,7 +738,7 @@
       "source" : "transactions",
       "key" : "T000451",
       "revision" : 2,
-      "features" : [ "txn_count_24h", "avg_amount_30d" ]
+      "features" : [ "avg_amount_30d", "txn_count_24h" ]
     }, {
       "plant" : "WITHDRAWN_DUPLICATE",
       "caseId" : "case-1037",
@@ -746,7 +746,7 @@
       "source" : "transactions",
       "key" : "T000467",
       "revision" : 2,
-      "features" : [ "txn_count_24h", "avg_amount_30d" ]
+      "features" : [ "avg_amount_30d", "txn_count_24h" ]
     }, {
       "plant" : "WITHDRAWN_DUPLICATE",
       "caseId" : "case-1038",
@@ -754,7 +754,7 @@
       "source" : "transactions",
       "key" : "T000479",
       "revision" : 2,
-      "features" : [ "txn_count_24h", "avg_amount_30d" ]
+      "features" : [ "avg_amount_30d", "txn_count_24h" ]
     }, {
       "plant" : "WITHDRAWN_DUPLICATE",
       "caseId" : "case-1039",
@@ -762,7 +762,7 @@
       "source" : "transactions",
       "key" : "T000493",
       "revision" : 2,
-      "features" : [ "txn_count_24h", "avg_amount_30d" ]
+      "features" : [ "avg_amount_30d", "txn_count_24h" ]
     }, {
       "plant" : "WITHDRAWN_DUPLICATE",
       "caseId" : "case-1040",
@@ -770,7 +770,7 @@
       "source" : "transactions",
       "key" : "T000503",
       "revision" : 2,
-      "features" : [ "txn_count_24h", "avg_amount_30d" ]
+      "features" : [ "avg_amount_30d", "txn_count_24h" ]
     }, {
       "plant" : "LATE_FOREIGN_PAYMENT",
       "caseId" : "case-1041",
@@ -778,7 +778,7 @@
       "source" : "transactions",
       "key" : "T000519",
       "revision" : 1,
-      "features" : [ "avg_amount_30d", "countries_7d" ]
+      "features" : [ "countries_7d", "avg_amount_30d" ]
     }, {
       "plant" : "LATE_FOREIGN_PAYMENT",
       "caseId" : "case-1042",
@@ -786,7 +786,7 @@
       "source" : "transactions",
       "key" : "T000535",
       "revision" : 1,
-      "features" : [ "avg_amount_30d", "countries_7d" ]
+      "features" : [ "countries_7d", "avg_amount_30d" ]
     }, {
       "plant" : "LATE_FOREIGN_PAYMENT",
       "caseId" : "case-1043",
@@ -794,7 +794,7 @@
       "source" : "transactions",
       "key" : "T000548",
       "revision" : 1,
-      "features" : [ "avg_amount_30d", "countries_7d" ]
+      "features" : [ "countries_7d", "avg_amount_30d" ]
     }, {
       "plant" : "LATE_FOREIGN_PAYMENT",
       "caseId" : "case-1044",
@@ -802,7 +802,7 @@
       "source" : "transactions",
       "key" : "T000564",
       "revision" : 1,
-      "features" : [ "avg_amount_30d", "countries_7d" ]
+      "features" : [ "countries_7d", "avg_amount_30d" ]
     }, {
       "plant" : "LATE_FOREIGN_PAYMENT",
       "caseId" : "case-1045",
@@ -810,7 +810,7 @@
       "source" : "transactions",
       "key" : "T000576",
       "revision" : 1,
-      "features" : [ "avg_amount_30d", "countries_7d" ]
+      "features" : [ "countries_7d", "avg_amount_30d" ]
     }, {
       "plant" : "LATE_FOREIGN_PAYMENT",
       "caseId" : "case-1046",
@@ -818,7 +818,7 @@
       "source" : "transactions",
       "key" : "T000588",
       "revision" : 1,
-      "features" : [ "avg_amount_30d", "countries_7d" ]
+      "features" : [ "countries_7d", "avg_amount_30d" ]
     }, {
       "plant" : "LATE_FOREIGN_PAYMENT",
       "caseId" : "case-1047",
@@ -826,7 +826,7 @@
       "source" : "transactions",
       "key" : "T000598",
       "revision" : 1,
-      "features" : [ "avg_amount_30d", "countries_7d" ]
+      "features" : [ "countries_7d", "avg_amount_30d" ]
     }, {
       "plant" : "LATE_FOREIGN_PAYMENT",
       "caseId" : "case-1048",
@@ -834,7 +834,7 @@
       "source" : "transactions",
       "key" : "T000609",
       "revision" : 1,
-      "features" : [ "avg_amount_30d", "countries_7d" ]
+      "features" : [ "countries_7d", "avg_amount_30d" ]
     }, {
       "plant" : "LATE_FOREIGN_PAYMENT",
       "caseId" : "case-1049",
@@ -842,7 +842,7 @@
       "source" : "transactions",
       "key" : "T000622",
       "revision" : 1,
-      "features" : [ "avg_amount_30d", "countries_7d" ]
+      "features" : [ "countries_7d", "avg_amount_30d" ]
     }, {
       "plant" : "LATE_FOREIGN_PAYMENT",
       "caseId" : "case-1050",
@@ -850,7 +850,7 @@
       "source" : "transactions",
       "key" : "T000636",
       "revision" : 1,
-      "features" : [ "avg_amount_30d", "countries_7d" ]
+      "features" : [ "countries_7d", "avg_amount_30d" ]
     }, {
       "plant" : "MOVED_TO_ANOTHER_CUSTOMER",
       "caseId" : "case-1051",
@@ -858,7 +858,7 @@
       "source" : "transactions",
       "key" : "T000646",
       "revision" : 2,
-      "features" : [ "txn_count_24h", "avg_amount_30d" ]
+      "features" : [ "avg_amount_30d", "txn_count_24h" ]
     }, {
       "plant" : "MOVED_TO_ANOTHER_CUSTOMER",
       "caseId" : "case-1052",
@@ -866,7 +866,7 @@
       "source" : "transactions",
       "key" : "T000662",
       "revision" : 2,
-      "features" : [ "txn_count_24h", "avg_amount_30d" ]
+      "features" : [ "avg_amount_30d", "txn_count_24h" ]
     }, {
       "plant" : "MOVED_TO_ANOTHER_CUSTOMER",
       "caseId" : "case-1053",
@@ -874,7 +874,7 @@
       "source" : "transactions",
       "key" : "T000672",
       "revision" : 2,
-      "features" : [ "txn_count_24h", "avg_amount_30d" ]
+      "features" : [ "avg_amount_30d", "txn_count_24h" ]
     }, {
       "plant" : "MOVED_TO_ANOTHER_CUSTOMER",
       "caseId" : "case-1054",
@@ -882,7 +882,7 @@
       "source" : "transactions",
       "key" : "T000681",
       "revision" : 2,
-      "features" : [ "txn_count_24h", "avg_amount_30d" ]
+      "features" : [ "avg_amount_30d", "txn_count_24h" ]
     }, {
       "plant" : "MOVED_TO_ANOTHER_CUSTOMER",
       "caseId" : "case-1055",
@@ -890,7 +890,7 @@
       "source" : "transactions",
       "key" : "T000695",
       "revision" : 2,
-      "features" : [ "txn_count_24h", "avg_amount_30d" ]
+      "features" : [ "avg_amount_30d", "txn_count_24h" ]
     }, {
       "plant" : "MOVED_TO_ANOTHER_CUSTOMER",
       "caseId" : "case-1056",
@@ -898,7 +898,7 @@
       "source" : "transactions",
       "key" : "T000705",
       "revision" : 2,
-      "features" : [ "txn_count_24h", "avg_amount_30d" ]
+      "features" : [ "avg_amount_30d", "txn_count_24h" ]
     }, {
       "plant" : "MOVED_TO_ANOTHER_CUSTOMER",
       "caseId" : "case-1057",
@@ -906,7 +906,7 @@
       "source" : "transactions",
       "key" : "T000717",
       "revision" : 2,
-      "features" : [ "txn_count_24h", "avg_amount_30d" ]
+      "features" : [ "avg_amount_30d", "txn_count_24h" ]
     }, {
       "plant" : "MOVED_TO_ANOTHER_CUSTOMER",
       "caseId" : "case-1058",
@@ -914,7 +914,7 @@
       "source" : "transactions",
       "key" : "T000730",
       "revision" : 2,
-      "features" : [ "txn_count_24h", "avg_amount_30d" ]
+      "features" : [ "avg_amount_30d", "txn_count_24h" ]
     }, {
       "plant" : "MOVED_TO_ANOTHER_CUSTOMER",
       "caseId" : "case-1059",
@@ -922,7 +922,7 @@
       "source" : "transactions",
       "key" : "T000742",
       "revision" : 2,
-      "features" : [ "txn_count_24h", "avg_amount_30d" ]
+      "features" : [ "avg_amount_30d", "txn_count_24h" ]
     }, {
       "plant" : "MOVED_TO_ANOTHER_CUSTOMER",
       "caseId" : "case-1060",
@@ -930,7 +930,7 @@
       "source" : "transactions",
       "key" : "T000754",
       "revision" : 2,
-      "features" : [ "txn_count_24h", "avg_amount_30d" ]
+      "features" : [ "avg_amount_30d", "txn_count_24h" ]
     }, {
       "plant" : "CORRECTED_MERCHANT",
       "caseId" : "case-1061",

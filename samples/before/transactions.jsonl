@@ -201,6 +201,7 @@
 {"transaction_id":"T000201","customer_id":"C0016","revision":1,"occurred_at":"2026-12-01T05:10:00Z","amount":"4684.85","currency":"LKR","amount_lkr":"4684.85","country":"LK","merchant":"Fuel Mart"}
 {"transaction_id":"T000202","customer_id":"C0016","revision":1,"occurred_at":"2026-12-01T10:02:00Z","amount":"25074.21","currency":"LKR","amount_lkr":"25074.21","country":"LK","merchant":"Fuel Mart"}
 {"transaction_id":"T000203","customer_id":"C0017","revision":1,"occurred_at":"2026-11-24T05:37:00Z","amount":"3070.38","currency":"LKR","amount_lkr":"3070.38","country":"LK","merchant":"Book Corner"}
+{"broken":
 {"transaction_id":"T000204","customer_id":"C0017","revision":1,"occurred_at":"2026-11-05T08:18:00Z","amount":"8063.77","currency":"LKR","amount_lkr":"8063.77","country":"LK","merchant":"Cargills"}
 {"transaction_id":"T000205","customer_id":"C0017","revision":1,"occurred_at":"2026-11-25T14:54:00Z","amount":"7947.04","currency":"LKR","amount_lkr":"7947.04","country":"LK","merchant":"Keels"}
 {"transaction_id":"T000206","customer_id":"C0017","revision":1,"occurred_at":"2026-11-07T20:21:00Z","amount":"5739.47","currency":"LKR","amount_lkr":"5739.47","country":"LK","merchant":"Keels"}
@@ -256,6 +257,7 @@
 {"transaction_id":"T000256","customer_id":"C0021","revision":1,"occurred_at":"2026-11-28T10:10:00Z","amount":"610.84","currency":"LKR","amount_lkr":"610.84","country":"LK","merchant":"Keels"}
 {"transaction_id":"T000257","customer_id":"C0021","revision":1,"occurred_at":"2026-12-01T05:10:00Z","amount":"4705.26","currency":"LKR","amount_lkr":"4705.26","country":"LK","merchant":"Book Corner"}
 {"transaction_id":"T000258","customer_id":"C0021","revision":1,"occurred_at":"2026-12-01T10:02:00Z","amount":"63888.08","currency":"LKR","amount_lkr":"63888.08","country":"LK","merchant":"Fuel Mart"}
+{"transaction_id":"T002519","customer_id":"C0199","revision":1,"occurred_at":"2026-11-26T10:10:00Z","amount":"50.00","currency":"XYZ","amount_lkr":"50.00","country":"LK","merchant":"Fuel Mart"}
 {"transaction_id":"T000259","customer_id":"C0022","revision":1,"occurred_at":"2026-11-24T04:33:00Z","amount":"3762.83","currency":"LKR","amount_lkr":"3762.83","country":"LK","merchant":"Keels"}
 {"transaction_id":"T000260","customer_id":"C0022","revision":1,"occurred_at":"2026-11-10T15:32:00Z","amount":"1188.20","currency":"LKR","amount_lkr":"1188.20","country":"LK","merchant":"City Pharmacy"}
 {"transaction_id":"T000261","customer_id":"C0022","revision":1,"occurred_at":"2026-11-24T19:47:00Z","amount":"5793.41","currency":"LKR","amount_lkr":"5793.41","country":"LK","merchant":"Odel"}
@@ -450,6 +452,7 @@
 {"transaction_id":"T000450","customer_id":"C0036","revision":1,"occurred_at":"2026-11-28T10:10:00Z","amount":"743.96","currency":"LKR","amount_lkr":"743.96","country":"LK","merchant":"Fuel Mart"}
 {"transaction_id":"T000451","customer_id":"C0036","revision":1,"occurred_at":"2026-12-01T05:10:00Z","amount":"5703.52","currency":"LKR","amount_lkr":"5703.52","country":"LK","merchant":"Fuel Mart"}
 {"transaction_id":"T000452","customer_id":"C0036","revision":1,"occurred_at":"2026-12-01T10:02:00Z","amount":"46269.62","currency":"LKR","amount_lkr":"46269.62","country":"LK","merchant":"Book Corner"}
+{"transaction_id":"T002517","customer_id":"C0199","revision":1,"occurred_at":"2026-11-26T10:10:00Z","amount":"-50.00","currency":"LKR","amount_lkr":"-50.00","country":"LK","merchant":"Cargills"}
 {"transaction_id":"T000453","customer_id":"C0037","revision":1,"occurred_at":"2026-11-05T18:22:00Z","amount":"4089.36","currency":"LKR","amount_lkr":"4089.36","country":"LK","merchant":"Book Corner"}
 {"transaction_id":"T000454","customer_id":"C0037","revision":1,"occurred_at":"2026-11-20T08:07:00Z","amount":"8627.01","currency":"LKR","amount_lkr":"8627.01","country":"LK","merchant":"Fuel Mart"}
 {"transaction_id":"T000455","customer_id":"C0037","revision":1,"occurred_at":"2026-11-04T14:43:00Z","amount":"7202.84","currency":"LKR","amount_lkr":"7202.84","country":"LK","merchant":"Cargills"}
@@ -672,6 +675,7 @@
 {"transaction_id":"T000682","customer_id":"C0054","revision":1,"occurred_at":"2026-12-01T10:02:00Z","amount":"89559.40","currency":"LKR","amount_lkr":"89559.40","country":"LK","merchant":"Odel"}
 {"transaction_id":"T000683","customer_id":"C0055","revision":1,"occurred_at":"2026-11-10T09:05:00Z","amount":"7407.11","currency":"LKR","amount_lkr":"7407.11","country":"LK","merchant":"Book Corner"}
 {"transaction_id":"T000684","customer_id":"C0055","revision":1,"occurred_at":"2026-11-07T23:18:00Z","amount":"7458.83","currency":"LKR","amount_lkr":"7458.83","country":"LK","merchant":"Odel"}
+{"transaction_id":"T002520","customer_id":"C0199","revision":1,"occurred_at":null,"amount":"50.00","currency":"LKR","amount_lkr":"50.00","country":"LK","merchant":"Odel"}
 {"transaction_id":"T000685","customer_id":"C0055","revision":1,"occurred_at":"2026-11-03T10:37:00Z","amount":"6527.88","currency":"LKR","amount_lkr":"6527.88","country":"LK","merchant":"Book Corner"}
 {"transaction_id":"T000686","customer_id":"C0055","revision":1,"occurred_at":"2026-11-22T22:20:00Z","amount":"3675.96","currency":"LKR","amount_lkr":"3675.96","country":"LK","merchant":"City Pharmacy"}
 {"transaction_id":"T000687","customer_id":"C0055","revision":1,"occurred_at":"2026-11-24T10:10:00Z","amount":"6855.53","currency":"LKR","amount_lkr":"6855.53","country":"LK","merchant":"City Pharmacy"}
@@ -826,6 +830,7 @@
 {"transaction_id":"T000836","customer_id":"C0068","revision":1,"occurred_at":"2026-11-24T01:51:00Z","amount":"8368.25","currency":"LKR","amount_lkr":"8368.25","country":"LK","merchant":"Keels"}
 {"transaction_id":"T000837","customer_id":"C0068","revision":1,"occurred_at":"2026-11-14T08:43:00Z","amount":"3690.42","currency":"LKR","amount_lkr":"3690.42","country":"LK","merchant":"Fuel Mart"}
 {"transaction_id":"T000838","customer_id":"C0068","revision":1,"occurred_at":"2026-11-18T06:24:00Z","amount":"1017.16","currency":"LKR","amount_lkr":"1017.16","country":"LK","merchant":"City Pharmacy"}
+{"transaction_id":"T002521","customer_id":"C0199","revision":1,"occurred_at":"2026-01-01T10:00:00","amount":"50.00","currency":"LKR","amount_lkr":"50.00","country":"LK","merchant":"Fuel Mart"}
 {"transaction_id":"T000839","customer_id":"C0068","revision":1,"occurred_at":"2026-11-19T21:09:00Z","amount":"6674.48","currency":"LKR","amount_lkr":"6674.48","country":"LK","merchant":"Fuel Mart"}
 {"transaction_id":"T000840","customer_id":"C0068","revision":1,"occurred_at":"2026-11-25T22:43:00Z","amount":"5689.07","currency":"LKR","amount_lkr":"5689.07","country":"LK","merchant":"Book Corner"}
 {"transaction_id":"T000841","customer_id":"C0068","revision":1,"occurred_at":"2026-11-18T01:47:00Z","amount":"594.27","currency":"LKR","amount_lkr":"594.27","country":"LK","merchant":"Cargills"}
@@ -1869,6 +1874,7 @@
 {"transaction_id":"T001889","customer_id":"C0151","revision":1,"occurred_at":"2026-11-24T17:40:00Z","amount":"8249.70","currency":"LKR","amount_lkr":"8249.70","country":"LK","merchant":"City Pharmacy"}
 {"transaction_id":"T001890","customer_id":"C0151","revision":1,"occurred_at":"2026-11-04T01:40:00Z","amount":"1430.91","currency":"LKR","amount_lkr":"1430.91","country":"LK","merchant":"Book Corner"}
 {"transaction_id":"T001891","customer_id":"C0151","revision":1,"occurred_at":"2026-11-09T16:47:00Z","amount":"6211.64","currency":"LKR","amount_lkr":"6211.64","country":"LK","merchant":"City Pharmacy"}
+{"transaction_id":"T002518","customer_id":"C0199","revision":1,"occurred_at":"2026-11-26T10:10:00Z","amount":"0.00","currency":"LKR","amount_lkr":"0.00","country":"LK","merchant":"Book Corner"}
 {"transaction_id":"T001892","customer_id":"C0151","revision":1,"occurred_at":"2026-11-22T23:00:00Z","amount":"2768.25","currency":"LKR","amount_lkr":"2768.25","country":"LK","merchant":"City Pharmacy"}
 {"transaction_id":"T001893","customer_id":"C0151","revision":1,"occurred_at":"2026-11-15T05:09:00Z","amount":"1341.43","currency":"LKR","amount_lkr":"1341.43","country":"LK","merchant":"Odel"}
 {"transaction_id":"T001894","customer_id":"C0151","revision":1,"occurred_at":"2026-11-02T19:19:00Z","amount":"5340.89","currency":"LKR","amount_lkr":"5340.89","country":"LK","merchant":"Cargills"}
@@ -2520,9 +2526,3 @@
 {"transaction_id":"T002097","customer_id":"C0167","revision":1,"occurred_at":"2026-11-11T01:40:00Z","amount":"4830.72","currency":"LKR","amount_lkr":"4830.72","country":"LK","merchant":"Fuel Mart"}
 {"transaction_id":"T002210","customer_id":"C0176","revision":1,"occurred_at":"2026-11-10T21:48:00Z","amount":"1656.81","currency":"LKR","amount_lkr":"1656.81","country":"LK","merchant":"Keels"}
 {"transaction_id":"T002323","customer_id":"C0185","revision":1,"occurred_at":"2026-11-03T12:41:00Z","amount":"4918.74","currency":"LKR","amount_lkr":"4918.74","country":"LK","merchant":"Odel"}
-{"transaction_id":"T002517","customer_id":"C0199","revision":1,"occurred_at":"2026-11-26T10:10:00Z","amount":"-50.00","currency":"LKR","amount_lkr":"-50.00","country":"LK","merchant":"Cargills"}
-{"transaction_id":"T002518","customer_id":"C0199","revision":1,"occurred_at":"2026-11-26T10:10:00Z","amount":"0.00","currency":"LKR","amount_lkr":"0.00","country":"LK","merchant":"Book Corner"}
-{"transaction_id":"T002519","customer_id":"C0199","revision":1,"occurred_at":"2026-11-26T10:10:00Z","amount":"50.00","currency":"XYZ","amount_lkr":"50.00","country":"LK","merchant":"Fuel Mart"}
-{"transaction_id":"T002520","customer_id":"C0199","revision":1,"occurred_at":null,"amount":"50.00","currency":"LKR","amount_lkr":"50.00","country":"LK","merchant":"Odel"}
-{"transaction_id":"T002521","customer_id":"C0199","revision":1,"occurred_at":"2026-01-01T10:00:00","amount":"50.00","currency":"LKR","amount_lkr":"50.00","country":"LK","merchant":"Fuel Mart"}
-{"broken":

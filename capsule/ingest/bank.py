@@ -1,4 +1,5 @@
 from capsule.ingest.records import Source
+from capsule.quality import Check
 
 SOURCES = [
     Source(
@@ -15,6 +16,7 @@ SOURCES = [
         key="device_event_id",
         event_time="seen_at",
         columns=frozenset({"device_id"}),
+        checks=(Check("device_id", "present"),),
     ),
     Source(
         name="transactions",
@@ -22,5 +24,11 @@ SOURCES = [
         key="transaction_id",
         event_time="occurred_at",
         columns=frozenset({"amount", "currency", "amount_lkr", "country", "merchant"}),
+        checks=(
+            Check("amount", "greater_than", 0),
+            Check("currency", "in", ("LKR", "USD", "EUR")),
+            Check("amount_lkr", "greater_than", 0),
+            Check("country", "present"),
+        ),
     ),
 ]
