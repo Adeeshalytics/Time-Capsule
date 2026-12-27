@@ -1,5 +1,5 @@
 from collections.abc import Mapping, Sequence
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from typing import Any, Literal
 from uuid import UUID
@@ -47,6 +47,7 @@ class Fact:
 class Added:
     facts: list[Fact]
     repeated: int
+    conflicts: list[NewFact] = field(default_factory=list)
 
 
 class ConflictingFact(ValueError):
@@ -60,11 +61,16 @@ def append(
     batch_hash: str,
     run_id: UUID,
     signer: Signer,
+    on_conflict: Literal["raise", "collect"] = "raise",
 ) -> Added:
-    """Add facts and sign them, in one transaction. Exact repeats are ignored."""
+    """Add facts and sign them, in one transaction. Exact repeats are ignored.
+
+    A known revision with different content raises, or is returned in `conflicts`.
+    """
     for fact in facts:
         canonical(asdict(fact))
     added: list[Fact] = []
+    conflicts: list[NewFact] = []
     with connection.transaction(), connection.cursor(row_factory=class_row(Fact)) as cursor:
         for fact in facts:
             cursor.execute(
@@ -88,30 +94,30 @@ def append(
                 ],
             )
             stored = cursor.fetchone()
-            if stored is None:
-                _check_repeat(connection, fact)
-            else:
+            if stored is not None:
                 added.append(stored)
+            elif not _is_repeat(connection, fact):
+                if on_conflict == "raise":
+                    raise ConflictingFact(f"{fact.kind} {fact.source_key} revision {fact.revision}")
+                conflicts.append(fact)
         if added:
             chain.add_link(connection, added, signer)
-    return Added(facts=added, repeated=len(facts) - len(added))
+    return Added(added, len(facts) - len(added) - len(conflicts), conflicts)
 
 
-def _check_repeat(connection: Connection, fact: NewFact) -> None:
+def _is_repeat(connection: Connection, fact: NewFact) -> bool:
     with connection.cursor(row_factory=class_row(Fact)) as cursor:
         stored = cursor.execute(
             "SELECT * FROM facts WHERE kind = %s AND source_key = %s AND revision = %s",
             [fact.kind, fact.source_key, fact.revision],
         ).fetchone()
     assert stored is not None
-    same = (
+    return (
         stored.customer_id == fact.customer_id
         and stored.happened_at == fact.happened_at
         and stored.value == dict(fact.value)
         and (stored.reason == "withdrawn") == fact.withdrawn
     )
-    if not same:
-        raise ConflictingFact(f"{fact.kind} {fact.source_key} revision {fact.revision}")
 
 
 def facts_as_of(
