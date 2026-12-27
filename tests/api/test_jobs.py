@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 
 from capsule.agents.model import RulesModel
 from capsule.api.app import Services
-from capsule.database import Connection
+from capsule.database import Connection, app_url
 from capsule.features import refresh
 from capsule.signing import Signer
 from capsule.verify import verify_ledger
@@ -22,7 +22,7 @@ pytestmark = pytest.mark.database
 
 @pytest.fixture
 def worker(fresh_url: str, signer: Signer) -> Worker:
-    return Worker(fresh_url, handlers(RulesModel, signer.verifier))
+    return Worker(app_url(fresh_url), handlers(RulesModel, signer.verifier))
 
 
 def test_from_a_late_fact_to_a_resolved_review(

@@ -25,6 +25,8 @@ def as_text(explanation: Explanation) -> str:
             f"  {fact.kind} {fact.source_key} revision {fact.revision}:"
             f" happened {fact.happened_at:%Y-%m-%d %H:%M}, learned {fact.learned_at:%Y-%m-%d %H:%M}"
         )
+    if e.erased:
+        lines += ["", "This customer's personal data was erased, so it cannot be fully explained"]
     if e.passages:
         lines += ["", "Policy shown to the agent"]
     for passage in e.passages:

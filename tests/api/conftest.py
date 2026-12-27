@@ -7,7 +7,7 @@ from psycopg_pool import ConnectionPool
 
 from capsule.api.app import Services, create_app
 from capsule.api.limits import MemoryLimiter
-from capsule.database import Connection
+from capsule.database import Connection, app_url
 from capsule.features import refresh
 from capsule.receipts import StoredValues
 from capsule.signing import Signer
@@ -19,7 +19,7 @@ from tests.history.helpers import add, fact
 @pytest.fixture
 def services(fresh_url: str, signer: Signer) -> Services:
     return Services(
-        pool=ConnectionPool(fresh_url, min_size=1, max_size=8, timeout=2, open=False),
+        pool=ConnectionPool(app_url(fresh_url), min_size=1, max_size=8, timeout=2, open=False),
         context=CONTEXT,
         values=StoredValues(),
         signer=signer,
