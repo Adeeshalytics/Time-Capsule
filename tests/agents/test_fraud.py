@@ -26,7 +26,7 @@ class FakeClient:
 
 
 def run(client: FakeClient, amount: str, model: Model | None = None) -> tuple[Any, Any, Any]:
-    graph = build(client, model or RulesModel(), InMemorySaver())  # type: ignore[arg-type]
+    graph = build(client, model or RulesModel(), InMemorySaver())
     alert = Alert(case_id="case-1", customer_id="c1", transaction_id="t1", amount_lkr=amount)
     thread = {"configurable": {"thread_id": uuid4().hex}}
     state = graph.invoke({"alert": alert.model_dump(), "run_id": "run-1"}, thread)

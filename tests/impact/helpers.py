@@ -16,9 +16,8 @@ from tests.features.helpers import ANSWERS, CONTEXT, SAMPLES
 from tests.ingest.helpers import SOURCES, MemoryArchive
 
 ALERTS = read_alerts(ANSWERS["alerts"])
-PLANTED = {
-    (c["caseId"], feature) for c in ANSWERS["answers"]["changes"] for feature in c["features"]
-}
+CHANGES = ANSWERS["answers"]["changes"]
+PLANTED = {(change["caseId"], feature) for change in CHANGES for feature in change["features"]}
 _VAULT = Vault(Vault.new_master_key())
 
 

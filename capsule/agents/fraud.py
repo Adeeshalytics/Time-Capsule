@@ -8,7 +8,7 @@ from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
 
-from capsule.agents.client import ContextClient
+from capsule.agents.client import Client
 from capsule.agents.model import Alert, Assessment, Model, guarded
 from capsule.tracing import span
 
@@ -28,7 +28,7 @@ class State(TypedDict):
     decision_id: NotRequired[str]
 
 
-def build(client: ContextClient, model: Model, checkpointer: BaseCheckpointSaver[Any]) -> Any:
+def build(client: Client, model: Model, checkpointer: BaseCheckpointSaver[Any]) -> Any:
     """The agent as a LangGraph graph. Each step can only use the tool it is given here."""
 
     def gather(state: State) -> dict[str, Any]:
