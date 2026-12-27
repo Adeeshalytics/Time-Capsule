@@ -15,7 +15,7 @@ ALERT = Alert(case_id="case-1", customer_id="c1", transaction_id="t1", amount_lk
 
 def test_a_case_is_decided_once() -> None:
     client = FakeClient(UNUSUAL | {"new_device": False, "avg_amount_30d": "900.00"})
-    agent = FraudAgent(build(client, RulesModel(), InMemorySaver()))  # type: ignore[arg-type]
+    agent = FraudAgent(build(client, RulesModel(), InMemorySaver()))
     assert agent.run(ALERT) == agent.run(ALERT)
     assert len(client.calls) == 2
     with pytest.raises(NotWaiting):
@@ -33,7 +33,7 @@ def test_a_run_that_failed_carries_on() -> None:
             return super().assess(*args)  # type: ignore[arg-type]
 
     client = FakeClient(UNUSUAL | {"new_device": False})
-    agent = FraudAgent(build(client, Unreliable(), InMemorySaver()))  # type: ignore[arg-type]
+    agent = FraudAgent(build(client, Unreliable(), InMemorySaver()))
     with pytest.raises(TimeoutError):
         agent.run(ALERT)
     assert agent.run(ALERT).decision_id == "decision-1"
