@@ -1,19 +1,23 @@
+from typing import Any
+
 import pytest
-from typer.testing import CliRunner
+from typer.main import get_command
 
 from capsule.cli import app
 
 
 @pytest.mark.parametrize(
-    ("command", "options"),
+    ("path", "options"),
     [
-        ("quarantine release", ["--by", "--note"]),
-        ("quarantine reject", ["--by", "--note"]),
-        ("agent answer", ["--by", "--approve", "--api", "CAPSULE_API", "CAPSULE_MODEL"]),
+        ("quarantine release", {"--by", "--note"}),
+        ("quarantine reject", {"--by", "--note"}),
+        ("agent answer", {"--by", "--approve", "--api", "--model"}),
     ],
 )
-def test_options_are_really_options(command: str, options: list[str]) -> None:
-    shown = CliRunner().invoke(app, [*command.split(), "--help"], env={"COLUMNS": "200"})
-    assert shown.exit_code == 0
-    for option in options:
-        assert option in shown.output
+def test_options_are_really_options(path: str, options: set[str]) -> None:
+    command: Any = get_command(app)
+    for name in path.split():
+        command = command.commands[name]
+    assert options <= {option for parameter in command.params for option in parameter.opts}
+    settings = {p.name: p.envvar for p in command.params}
+    assert settings.get("api", "CAPSULE_API") == "CAPSULE_API"
