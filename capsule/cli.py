@@ -1,6 +1,7 @@
 import signal
 import threading
 from collections.abc import Callable
+from datetime import timedelta
 from pathlib import Path
 from typing import Annotated
 from uuid import uuid4
@@ -83,6 +84,35 @@ def features(
                 typer.echo(f"{len(values)} values calculated, {loaded} loaded into Feast")
             if not every or stop.wait(every):
                 break
+
+
+@app.command()
+def serve(
+    host: Annotated[str, typer.Option()] = "127.0.0.1", port: Annotated[int, typer.Option()] = 8000
+) -> None:
+    """Run the Context API."""
+    import uvicorn
+
+    _keys()
+    uvicorn.run(
+        "capsule.api.main:app_from_environment", factory=True, host=host, port=port, workers=1
+    )
+
+
+@app.command()
+def token(
+    caller: str,
+    scope: Annotated[list[str], typer.Option(help="Repeat for each scope")],
+    minutes: Annotated[int, typer.Option(min=1, max=720)] = 60,
+) -> None:
+    """Issue a local access token, for running without Keycloak."""
+    from capsule.api.auth import SCOPES
+    from capsule.api.main import local_tokens
+
+    if unknown := set(scope) - set(SCOPES):
+        typer.echo(f"Unknown scope {', '.join(unknown)}. Use {', '.join(SCOPES)}", err=True)
+        raise typer.Exit(2)
+    typer.echo(local_tokens(_keys()).issue(caller, scope, timedelta(minutes=minutes)))
 
 
 @app.command()

@@ -5,6 +5,11 @@ description = "Proves what an AI agent knew when it made a decision, and finds t
 readme = "README.md"
 requires-python = ">=3.12,<3.14"
 dependencies = [
+    "fastapi>=0.169,<1",
+    "psycopg-pool>=3.3.4,<4",
+    "pyjwt[crypto]>=2.15,<3",
+    "redis>=8.2,<9",
+    "uvicorn>=0.58,<1",
     "jinja2>=3.1,<4",
     "pydantic>=2.12,<3",
     "pyyaml>=6,<7",
@@ -26,6 +31,7 @@ capsule = "capsule.cli:app"
 
 [dependency-groups]
 dev = [
+    "httpx>=0.29,<1",
     "hypothesis==6.179.0",
     "mypy==2.5.0",
     "pytest==9.2.0",
