@@ -17,7 +17,7 @@ from capsule.database import Connection
 from capsule.definitions import Context, Lock
 from capsule.explain import explain, read_past
 from capsule.history import Fact
-from capsule.receipts import DecisionInput, Item, Values, record_decision, serve
+from capsule.receipts import DecisionInput, Values, record_decision, serve
 from capsule.receipts.ledger import text
 from capsule.signing import Signer
 from capsule.tracing import span
@@ -134,7 +134,7 @@ def create_app(services: Services) -> FastAPI:
                 "served_at": text(receipt.served_at),
                 "context": services.context.name,
                 "context_version": services.context.version,
-                "features": {item.name: _typed(services.context, item) for item in receipt.items},
+                "features": {item.name: item.typed(services.context) for item in receipt.items},
                 "details": {
                     item.name: {"status": item.status, "age_seconds": item.age_seconds}
                     for item in receipt.items
@@ -228,15 +228,3 @@ def _fact(fact: Fact) -> dict[str, Any]:
         "happened_at": fact.happened_at,
         "learned_at": fact.learned_at,
     }
-
-
-def _typed(context: Context, item: Item) -> int | str | bool | None:
-    if item.value is None:
-        return None
-    match context.features[item.name].value_type:
-        case "integer":
-            return int(item.value)
-        case "boolean":
-            return item.value == "true"
-        case "decimal":
-            return item.value
