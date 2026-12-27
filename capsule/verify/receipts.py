@@ -60,6 +60,7 @@ def _search_tables(connection: Connection) -> Iterator[str]:
         "receipt_items": set(),
         "decisions": set(),
         "decision_receipts": set(),
+        "review_outcomes": set(),
     }
     for row in _entries(connection, "receipt"):
         body = row["body"]
@@ -80,6 +81,10 @@ def _search_tables(connection: Connection) -> Iterator[str]:
         copied = ("case_id", "customer_id", "caller", "outcome", "decided_at")
         signed["decisions"].add((str(row["id"]), *(body[f] for f in copied)))
         signed["decision_receipts"] |= {(str(row["id"]), r) for r in body["receipt_ids"]}
+    for row in _entries(connection, "review"):
+        body = row["body"]
+        kept = ("review_id", "resolution", "resolved_by", "resolved_at")
+        signed["review_outcomes"].add((str(row["id"]), *(body[f] for f in kept)))
     for table, expected in signed.items():
         rows = connection.execute(f"SELECT * FROM {table}".encode()).fetchall()
         found = {tuple(map(_plain, row)) for row in rows}

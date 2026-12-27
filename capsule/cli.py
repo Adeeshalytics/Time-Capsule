@@ -42,6 +42,8 @@ app.add_typer(quarantine, name="quarantine")
 
 agent = typer.Typer(no_args_is_help=True, help="Run the fraud agent.")
 app.add_typer(agent, name="agent")
+review = typer.Typer(no_args_is_help=True, help="Decide what a replay would change.")
+app.add_typer(review, name="review")
 
 Person = Annotated[str, typer.Option(help="Who decided")]
 Note = Annotated[str, typer.Option(help="Why")]
@@ -231,6 +233,92 @@ def impact(
     typer.echo(f"{found.considered} decisions could be affected")
     typer.echo(f"{len(found.decisions)} have a value that changes")
     typer.echo(f"Impact run {found.run_id}")
+
+
+@app.command()
+def replay(
+    run: Annotated[UUID, typer.Argument(help="An impact run")], model: ModelName = "rules"
+) -> None:
+    """Run affected decisions again, and send those that change to a person."""
+    from capsule.agents.model import open_model
+    from capsule.replay import NoSuchRun, replay_impact
+
+    verifier = _keys().signer.verifier
+    with psycopg.connect(database_url(), autocommit=True) as connection:
+        rows = connection.execute("SELECT id, case_id FROM decisions")
+        cases: dict[UUID, str] = {row[0]: row[1] for row in rows}
+        try:
+            done = replay_impact(
+                connection,
+                run,
+                open_model(model),
+                verifier,
+                lambda one: typer.echo(f"{cases[one.decision_id]}  {one.result:<13} {one.detail}"),
+            )
+        except NoSuchRun as error:
+            typer.echo(f"No impact run {run}", err=True)
+            raise typer.Exit(1) from error
+    for result, meaning in [
+        ("same", "same decision"),
+        ("changed", "would change, sent to review"),
+        ("inconclusive", "inconclusive"),
+    ]:
+        typer.echo(f"{sum(one.result == result for one in done):>5}  {meaning}")
+
+
+@app.command()
+def worker(
+    every: Annotated[float, typer.Option(help="Seconds to wait when there is no work")] = 1.0,
+    model: ModelName = "rules",
+) -> None:
+    """Do the impact searches and replays asked for through the API."""
+    from capsule.agents.model import open_model
+    from capsule.work import Worker, handlers
+
+    stop, verifier = _stop_on_signal(), _keys().signer.verifier
+    jobs = Worker(database_url(), handlers(lambda: open_model(model), verifier))
+    while not stop.is_set():
+        if not jobs.do_one():
+            stop.wait(every)
+
+
+@review.command("list")
+def list_reviews() -> None:
+    """Show decisions that wait for a person."""
+    from capsule.replay import open_reviews
+
+    with psycopg.connect(database_url(), autocommit=True) as connection:
+        found = open_reviews(connection)
+    for one in found:
+        typer.echo(f"{one.id}  {one.case_id}  {one.detail}")
+    if not found:
+        typer.echo("Nothing to review")
+
+
+@review.command("resolve")
+def resolve_review(
+    review_id: UUID,
+    accept: Annotated[
+        bool, typer.Option("--accept/--reopen", help="Keep the decision, or reopen the case")
+    ],
+    by: Person,
+    note: Note,
+) -> None:
+    """Record what a person decided. The original decision stays as it was."""
+    from capsule.replay import AlreadyResolved, NoSuchReview, resolve
+
+    signer = _keys().signer
+    with psycopg.connect(database_url(), autocommit=True) as connection:
+        try:
+            resolution: Literal["accepted", "reopened"] = "accepted" if accept else "reopened"
+            resolve(connection, signer, review_id, resolution, by=by, reason=note)
+        except NoSuchReview as error:
+            typer.echo("No such review", err=True)
+            raise typer.Exit(1) from error
+        except AlreadyResolved as error:
+            typer.echo("This review was already resolved", err=True)
+            raise typer.Exit(1) from error
+    typer.echo(f"Recorded: {resolution}")
 
 
 @app.command()

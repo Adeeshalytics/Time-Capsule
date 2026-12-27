@@ -1,0 +1,91 @@
+"""Decisions a correction would change, waiting for a person."""
+
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Any, Literal
+from uuid import UUID
+
+from psycopg.rows import class_row
+
+from capsule.database import Connection
+from capsule.receipts.ledger import add_entry, text
+from capsule.signing import Signer
+
+type Resolution = Literal["accepted", "reopened"]
+
+
+class NoSuchReview(LookupError):
+    pass
+
+
+class AlreadyResolved(ValueError):
+    pass
+
+
+@dataclass(frozen=True)
+class Review:
+    id: UUID
+    decision_id: UUID
+    case_id: str
+    customer_id: str
+    detail: str
+    opened_at: datetime
+
+
+def open_reviews(connection: Connection, limit: int = 100) -> list[Review]:
+    with connection.cursor(row_factory=class_row(Review)) as cursor:
+        return cursor.execute(
+            "SELECT r.id, r.decision_id, d.case_id, d.customer_id, p.detail, r.opened_at"
+            " FROM reviews r JOIN decisions d ON d.id = r.decision_id"
+            " JOIN replays p ON p.id = r.replay_id"
+            " WHERE NOT EXISTS (SELECT 1 FROM review_outcomes o WHERE o.review_id = r.id)"
+            " ORDER BY r.opened_at, r.id LIMIT %s",
+            [limit],
+        ).fetchall()
+
+
+def resolve(
+    connection: Connection,
+    signer: Signer,
+    review_id: UUID,
+    resolution: Resolution,
+    *,
+    by: str,
+    reason: str,
+) -> UUID:
+    """Sign and store what a person decided. The original decision is never changed."""
+    if not by.strip() or not reason.strip():
+        raise ValueError("a review needs a name and a reason")
+    with connection.transaction():
+        # Locked so that two people cannot both resolve it.
+        row = connection.execute(
+            "SELECT decision_id FROM reviews WHERE id = %s FOR NO KEY UPDATE",
+            [review_id],
+        ).fetchone()
+        if row is None:
+            raise NoSuchReview(str(review_id))
+        done = connection.execute(
+            "SELECT 1 FROM review_outcomes WHERE review_id = %s", [review_id]
+        ).fetchone()
+        if done:
+            raise AlreadyResolved(str(review_id))
+        resolved_at: datetime | None = None
+
+        def make_body(_: UUID, now: datetime) -> dict[str, Any]:
+            nonlocal resolved_at
+            resolved_at = now
+            return {
+                "review_id": str(review_id),
+                "decision_id": str(row[0]),
+                "resolution": resolution,
+                "resolved_by": by,
+                "reason": reason,
+                "resolved_at": text(now),
+            }
+
+        outcome_id, _ = add_entry(connection, "review", make_body, signer)
+        connection.execute(
+            "INSERT INTO review_outcomes VALUES (%s, %s, %s, %s, %s)",
+            [outcome_id, review_id, resolution, by, resolved_at],
+        )
+    return outcome_id

@@ -15,6 +15,7 @@ from starlette.exceptions import HTTPException
 
 from capsule.explain import NoSuchDecision
 from capsule.receipts import DecisionRefused, Unexplained, UnknownFeature
+from capsule.replay.reviews import AlreadyResolved, NoSuchReview
 
 log = logging.getLogger(__name__)
 
@@ -76,6 +77,14 @@ def add_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(NoSuchDecision)
     def no_decision(request: Request, error: NoSuchDecision) -> JSONResponse:
         return answer(request, 404, "No such decision")
+
+    @app.exception_handler(NoSuchReview)
+    def no_review(request: Request, error: NoSuchReview) -> JSONResponse:
+        return answer(request, 404, "No such review")
+
+    @app.exception_handler(AlreadyResolved)
+    def resolved(request: Request, error: AlreadyResolved) -> JSONResponse:
+        return answer(request, 409, "This review was already resolved")
 
     @app.exception_handler(DecisionRefused)
     def refused(request: Request, error: DecisionRefused) -> JSONResponse:

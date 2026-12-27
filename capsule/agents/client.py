@@ -1,7 +1,7 @@
 """How agents reach the Context API."""
 
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Protocol
 
 import httpx
 
@@ -10,6 +10,16 @@ from capsule.tracing import trace_headers
 
 class ApiError(RuntimeError):
     pass
+
+
+class Client(Protocol):
+    """The two things an agent can do: ask for context, and record what it decided."""
+
+    def get_context(
+        self, *, case_id: str, step: str, customer_id: str, features: list[str], key: str
+    ) -> dict[str, Any]: ...
+
+    def record_decision(self, decision: dict[str, Any], key: str) -> dict[str, Any]: ...
 
 
 @dataclass(frozen=True)
