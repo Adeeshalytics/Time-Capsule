@@ -76,6 +76,11 @@ def lineage_url() -> str | None:
     return os.environ.get("OPENLINEAGE_URL")
 
 
+def anchor_days() -> int:
+    """How long anchors stay locked. Keep this as long as decisions can be questioned."""
+    return int(os.environ.get("CAPSULE_ANCHOR_DAYS", "1"))
+
+
 def kafka_servers() -> str:
     return os.environ.get("CAPSULE_KAFKA_SERVERS", "127.0.0.1:9094")
 

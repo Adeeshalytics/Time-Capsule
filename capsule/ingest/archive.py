@@ -21,17 +21,8 @@ class ObjectArchive:
     keep_unreadable_days: int = 7
 
     def prepare(self) -> None:
-        self._create(self.batches, ObjectLockEnabledForBucket=True)
-        self.client.put_object_lock_configuration(
-            Bucket=self.batches,
-            ObjectLockConfiguration={
-                "ObjectLockEnabled": "Enabled",
-                "Rule": {
-                    "DefaultRetention": {"Mode": "COMPLIANCE", "Days": self.keep_batches_days}
-                },
-            },
-        )
-        self._create(self.unreadable)
+        create_locked_bucket(self.client, self.batches, self.keep_batches_days)
+        _create_bucket(self.client, self.unreadable)
         self.client.put_bucket_lifecycle_configuration(
             Bucket=self.unreadable,
             LifecycleConfiguration={
@@ -68,9 +59,22 @@ class ObjectArchive:
                 raise
         return name
 
-    def _create(self, bucket: str, **options: Any) -> None:
-        try:
-            self.client.create_bucket(Bucket=bucket, **options)
-        except ClientError as error:
-            if error.response["Error"]["Code"] != "BucketAlreadyOwnedByYou":
-                raise
+
+def create_locked_bucket(client: Any, bucket: str, keep_days: int) -> None:
+    """A bucket whose objects nobody can change or delete until they are this old."""
+    _create_bucket(client, bucket, ObjectLockEnabledForBucket=True)
+    client.put_object_lock_configuration(
+        Bucket=bucket,
+        ObjectLockConfiguration={
+            "ObjectLockEnabled": "Enabled",
+            "Rule": {"DefaultRetention": {"Mode": "COMPLIANCE", "Days": keep_days}},
+        },
+    )
+
+
+def _create_bucket(client: Any, bucket: str, **options: Any) -> None:
+    try:
+        client.create_bucket(Bucket=bucket, **options)
+    except ClientError as error:
+        if error.response["Error"]["Code"] != "BucketAlreadyOwnedByYou":
+            raise
