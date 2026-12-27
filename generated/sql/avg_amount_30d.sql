@@ -1,6 +1,8 @@
-WITH used AS (
+WITH known AS (
+    SELECT * FROM facts_as_of(%(at)s, %(known)s, %(customer)s)
+), used AS (
     SELECT fact_id, position, happened_at, value
-    FROM facts_as_of(%(at)s, %(known)s, %(customer)s)
+    FROM known
     WHERE kind = 'transactions'
       AND happened_at > %(at)s::timestamptz - interval '43200 minutes'
 )

@@ -26,12 +26,12 @@ avg_amount_30d = FeatureView(
             SELECT customer_id, value::text AS value, id::text AS feature_value_id,
                    happened_before, calculated_at
             FROM feature_values
-            WHERE feature = 'avg_amount_30d' AND definition_hash = '3536390a01072c9bc7b98324649a5e2dce53af1980b168a54f887f47de102b5c'
+            WHERE feature = 'avg_amount_30d' AND definition_hash = 'd5904a0213992f87e41dd875e38c10b35f676dd681d8cedbc0e6a059ed3cb635'
         """,
         timestamp_field="happened_before",
         created_timestamp_column="calculated_at",
     ),
-    tags={"definition": "3536390a01072c9bc7b98324649a5e2dce53af1980b168a54f887f47de102b5c"},
+    tags={"definition": "d5904a0213992f87e41dd875e38c10b35f676dd681d8cedbc0e6a059ed3cb635"},
 )
 
 countries_7d = FeatureView(
@@ -49,12 +49,12 @@ countries_7d = FeatureView(
             SELECT customer_id, value::bigint AS value, id::text AS feature_value_id,
                    happened_before, calculated_at
             FROM feature_values
-            WHERE feature = 'countries_7d' AND definition_hash = '30c6b98bae28c4bcd63391e5d4a156bce0fa62cc44d2aebaee912e3e90419ee1'
+            WHERE feature = 'countries_7d' AND definition_hash = '5879b3314873b470eab4a408284d26ce0aacab74bda09fa8c940eee20e2c9ab5'
         """,
         timestamp_field="happened_before",
         created_timestamp_column="calculated_at",
     ),
-    tags={"definition": "30c6b98bae28c4bcd63391e5d4a156bce0fa62cc44d2aebaee912e3e90419ee1"},
+    tags={"definition": "5879b3314873b470eab4a408284d26ce0aacab74bda09fa8c940eee20e2c9ab5"},
 )
 
 new_device = FeatureView(
@@ -72,12 +72,12 @@ new_device = FeatureView(
             SELECT customer_id, value::boolean AS value, id::text AS feature_value_id,
                    happened_before, calculated_at
             FROM feature_values
-            WHERE feature = 'new_device' AND definition_hash = '36a1f228d42c7c55439809edccf9f01820e8ab1c2885bfd6a6f77200ea4f8b13'
+            WHERE feature = 'new_device' AND definition_hash = 'bae221234bc6706de6fe45e7e99e0eef6d7f10021748f8938592b0ef249cc86d'
         """,
         timestamp_field="happened_before",
         created_timestamp_column="calculated_at",
     ),
-    tags={"definition": "36a1f228d42c7c55439809edccf9f01820e8ab1c2885bfd6a6f77200ea4f8b13"},
+    tags={"definition": "bae221234bc6706de6fe45e7e99e0eef6d7f10021748f8938592b0ef249cc86d"},
 )
 
 txn_count_24h = FeatureView(
@@ -95,12 +95,12 @@ txn_count_24h = FeatureView(
             SELECT customer_id, value::bigint AS value, id::text AS feature_value_id,
                    happened_before, calculated_at
             FROM feature_values
-            WHERE feature = 'txn_count_24h' AND definition_hash = 'fb9360c6e5bec89d312623ece3a689f729aa8d63a38258554126b73eac73099e'
+            WHERE feature = 'txn_count_24h' AND definition_hash = '70352efc0b5bffd379d843693204100fcc2c636ec385f237f7f22b1ce71f782a'
         """,
         timestamp_field="happened_before",
         created_timestamp_column="calculated_at",
     ),
-    tags={"definition": "fb9360c6e5bec89d312623ece3a689f729aa8d63a38258554126b73eac73099e"},
+    tags={"definition": "70352efc0b5bffd379d843693204100fcc2c636ec385f237f7f22b1ce71f782a"},
 )
 
 FEATURE_VIEWS = [
