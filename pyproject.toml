@@ -4,13 +4,17 @@ version = "0.1.0"
 description = "Proves what an AI agent knew when it made a decision, and finds the decisions a late correction affects."
 readme = "README.md"
 requires-python = ">=3.12,<3.14"
-dependencies = []
+dependencies = [
+    "cryptography>=46,<50",
+    "psycopg[binary]>=3.3.11,<4",
+]
 
 [dependency-groups]
 dev = [
+    "hypothesis==6.179.0",
     "mypy==2.5.0",
-    "psycopg[binary]==3.3.11",
     "pytest==9.2.0",
+    "pytest-xdist>=3.8,<4",
     "ruff==0.17.8",
 ]
 experiments = ["feast==0.69.0"]

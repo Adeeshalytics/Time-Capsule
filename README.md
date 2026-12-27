@@ -15,7 +15,7 @@ Requires [uv](https://docs.astral.sh/uv/) and Docker.
 ```sh
 docker compose up --detach --wait
 uv sync
-uv run pytest
+uv run pytest -n auto
 ```
 
 `uv run pytest -m "not database"` skips the tests that need Docker. Set `CAPSULE_DB_PORT` to move the
