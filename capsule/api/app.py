@@ -6,6 +6,7 @@ from uuid import UUID
 
 from fastapi import Depends, FastAPI, Header, Request, Response
 from fastapi.responses import JSONResponse
+from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
@@ -19,8 +20,10 @@ from capsule.explain import explain, read_past
 from capsule.history import Fact
 from capsule.receipts import DecisionInput, Values, record_decision, serve
 from capsule.receipts.ledger import text
+from capsule.replay.reviews import open_reviews, resolve
 from capsule.signing import Signer
 from capsule.tracing import span
+from capsule.work import read_job, submit
 
 
 @dataclass(frozen=True)
@@ -70,6 +73,21 @@ class PastRequest(_Body):
     known_at: AwareDatetime | None = None
     """When to stand. The default is the same moment as `happened_before`."""
     features: Annotated[list[Label], Field(min_length=1, max_length=200)] | None = None
+
+
+class ImpactRequest(_Body):
+    change: Label
+    """A batch hash, an ingestion run ID or a fact ID."""
+
+
+class ReplayRequest(_Body):
+    impact_run_id: UUID
+
+
+class ResolveRequest(_Body):
+    resolution: Literal["accepted", "reopened"]
+    by: Label
+    reason: Annotated[str, Field(min_length=1, max_length=2000, pattern=r"^[^\x00]+$")]
 
 
 def create_app(services: Services) -> FastAPI:
@@ -214,6 +232,99 @@ def create_app(services: Services) -> FastAPI:
         request = {"past": body.model_dump(mode="json"), "definition": context_hash}
         status, answer = once(connection, caller.name, key, request, work)
         return JSONResponse(answer, status)
+
+    def operator(caller: Annotated[Caller, Depends(needs("replays:run"))]) -> Caller:
+        return reader(caller)
+
+    def start(
+        connection: Connection, caller: Caller, key: str, kind: str, body: BaseModel
+    ) -> JSONResponse:
+        request = body.model_dump(mode="json")
+
+        def work() -> tuple[int, dict[str, Any]]:
+            job_id = submit(connection, kind, request, caller.name)
+            return 202, {"job_id": str(job_id), "status": "queued"}
+
+        status, answer = once(connection, caller.name, key, {kind: request}, work)
+        return JSONResponse(answer, status, headers={"Location": f"/v1/jobs/{answer['job_id']}"})
+
+    @app.post("/v1/impact", status_code=202)
+    def start_impact(
+        body: ImpactRequest,
+        caller: Annotated[Caller, Depends(operator)],
+        key: Key,
+        connection: Annotated[Connection, Depends(database)],
+    ) -> JSONResponse:
+        """Start finding the decisions that a batch, an ingestion run or one fact affects."""
+        return start(connection, caller, key, "impact", body)
+
+    @app.post("/v1/replays", status_code=202)
+    def start_replay(
+        body: ReplayRequest,
+        caller: Annotated[Caller, Depends(operator)],
+        key: Key,
+        connection: Annotated[Connection, Depends(database)],
+    ) -> JSONResponse:
+        """Start replaying every decision an impact run found."""
+        return start(connection, caller, key, "replay", body)
+
+    @app.get("/v1/jobs/{job_id}")
+    def job(
+        job_id: UUID,
+        caller: Annotated[Caller, Depends(operator)],
+        connection: Annotated[Connection, Depends(database)],
+    ) -> dict[str, Any]:
+        """Progress and result of a job this caller started."""
+        found = read_job(connection, job_id, caller.name)
+        if found is None:
+            raise Problem(404, "No such job")
+        return found
+
+    @app.get("/v1/reviews")
+    def list_reviews(
+        _: Annotated[Caller, Depends(needs("reviews:write"))],
+        connection: Annotated[Connection, Depends(database)],
+    ) -> dict[str, Any]:
+        """Decisions a correction would change, waiting for a person."""
+        return {"reviews": [asdict(review) for review in open_reviews(connection)]}
+
+    @app.post("/v1/reviews/{review_id}/resolve", status_code=201)
+    def resolve_review(
+        review_id: UUID,
+        body: ResolveRequest,
+        caller: Annotated[Caller, Depends(needs("reviews:write"))],
+        key: Key,
+        connection: Annotated[Connection, Depends(database)],
+    ) -> JSONResponse:
+        """Record what a person decided about a review."""
+
+        def work() -> tuple[int, dict[str, Any]]:
+            outcome_id = resolve(
+                connection,
+                services.signer,
+                review_id,
+                body.resolution,
+                by=f"{body.by} via {caller.name}",
+                reason=body.reason,
+            )
+            return 201, {"outcome_id": str(outcome_id), "resolution": body.resolution}
+
+        request = {"review": str(review_id), **body.model_dump(mode="json")}
+        status, answer = once(connection, caller.name, key, request, work)
+        return JSONResponse(answer, status)
+
+    @app.get("/v1/quarantine")
+    def held_records(
+        _: Annotated[Caller, Depends(needs("quarantine:read"))],
+        connection: Annotated[Connection, Depends(database)],
+    ) -> dict[str, Any]:
+        """Held records and why, without their contents."""
+        with connection.cursor(row_factory=dict_row) as cursor:
+            held = cursor.execute(
+                "SELECT id, source, held_at, failed, detail FROM quarantine"
+                " WHERE status = 'held' ORDER BY held_at, id LIMIT 200"
+            ).fetchall()
+        return {"held": held}
 
     return app
 

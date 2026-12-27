@@ -14,7 +14,7 @@ from capsule.signing import Signer, Verifier
 PURPOSE = "ledger"
 START = "0" * 64
 
-type Kind = Literal["receipt", "decision", "past_reading"]
+type Kind = Literal["receipt", "decision", "past_reading", "review"]
 
 
 def add_entry(

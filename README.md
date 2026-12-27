@@ -34,8 +34,13 @@ and use `capsule verify` to check that nothing stored was changed:
 
 ```sh
 uv run capsule impact <run ID>
+uv run capsule replay <impact run ID>
+uv run capsule review list
 uv run capsule verify
 ```
+
+A replay first runs each decision again with the original facts. Only if that repeats the original
+decision every time is it run with the corrected facts, and only a changed decision goes to review.
 
 The agent uses fixed rules by default, so it gives the same answers every time. `--model` takes any
 LangChain chat model instead, such as `ollama:qwen3:4b`. Set `LANGSMITH_TRACING` or
