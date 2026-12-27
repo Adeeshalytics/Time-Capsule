@@ -1,11 +1,13 @@
 from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
 from contextlib import asynccontextmanager
 from dataclasses import asdict, dataclass, field
+from pathlib import Path
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from fastapi import Depends, FastAPI, Header, Request, Response
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
@@ -16,7 +18,7 @@ from capsule.api.idempotency import once
 from capsule.api.limits import Limiter
 from capsule.database import Connection
 from capsule.definitions import Context, Lock
-from capsule.explain import explain, read_past
+from capsule.explain import explain, read_past, timeline
 from capsule.history import Fact
 from capsule.notices import NoticeKey, subscribe, unsubscribe
 from capsule.policies import Embedder, WordHashes, readable_documents
@@ -39,11 +41,18 @@ class Services:
     embedder: Embedder = field(default_factory=WordHashes)
     notice_hosts: frozenset[str] = frozenset()
     """Hosts that recall notices may be sent to."""
+    screen: Path | None = None
+    """The built review screen, if this server should show it."""
 
     @property
     def notice_key(self) -> NoticeKey:
         return NoticeKey.from_secret(self.signer.key.private_bytes_raw())
 
+
+SCREEN_POLICY = (
+    "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self';"
+    " base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+)
 
 type Label = Annotated[str, Field(min_length=1, max_length=200, pattern=r"^[^\x00]+$")]
 type Key = Annotated[
@@ -130,6 +139,10 @@ def create_app(services: Services) -> FastAPI:
             response = await call_next(request)
         response.headers["X-Trace-Id"] = trace_id(request)
         response.headers["Cache-Control"] = "no-store"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        if request.url.path.startswith("/review"):
+            response.headers["Content-Security-Policy"] = SCREEN_POLICY
+            response.headers["Referrer-Policy"] = "no-referrer"
         return response
 
     def database() -> Iterator[Connection]:
@@ -246,6 +259,18 @@ def create_app(services: Services) -> FastAPI:
             "features": [
                 {**asdict(f), "facts": [_fact(fact) for fact in f.facts]} for f in found.features
             ],
+        }
+
+    @app.get("/v1/decisions/{decision_id}/timeline")
+    def decision_timeline(
+        decision_id: UUID,
+        _: Annotated[Caller, Depends(reader)],
+        connection: Annotated[Connection, Depends(database)],
+    ) -> dict[str, Any]:
+        """How the facts behind a decision looked each time records arrived."""
+        moments = timeline(connection, decision_id)
+        return {
+            "moments": [{**asdict(m), "facts": [_fact(fact) for fact in m.facts]} for m in moments]
         }
 
     @app.get("/v1/cases/{case_id}/decisions")
@@ -411,6 +436,8 @@ def create_app(services: Services) -> FastAPI:
             ).fetchall()
         return {"held": held}
 
+    if services.screen is not None:
+        app.mount("/review", StaticFiles(directory=services.screen, html=True), name="review")
     return app
 
 
@@ -421,6 +448,8 @@ def _fact(fact: Fact) -> dict[str, Any]:
         "kind": fact.kind,
         "source_key": fact.source_key,
         "revision": fact.revision,
+        "reason": fact.reason,
+        "batch_hash": fact.batch_hash,
         "happened_at": fact.happened_at,
         "learned_at": fact.learned_at,
     }

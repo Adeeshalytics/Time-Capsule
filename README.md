@@ -42,12 +42,29 @@ uv run capsule verify
 
 Ask about a case in plain words. Every answer cites the signed receipt it came from:
 
-```bash
+```sh
 uv run capsule auditor ask "why was case 1001 cleared?"
 ```
 
 `capsule auditor serve` answers other agents over A2A, and `capsule auditor tools` offers the same
 records as read-only MCP tools.
+
+A replay first runs each decision again with the original facts. Only if that repeats the original
+decision every time is it run with the corrected facts, and only a changed decision goes to review.
+
+The agent uses fixed rules by default, so it gives the same answers every time. `--model` takes any
+LangChain chat model instead, such as `ollama:qwen3:4b`. Set `LANGSMITH_TRACING` or
+`OTEL_EXPORTER_OTLP_ENDPOINT` to trace it.
+
+### Review screen
+
+```sh
+(cd review-ui && npm ci && npm run build)
+uv run capsule review open
+```
+
+Restart `capsule serve` after the first build. A reviewer moves through time to see when the records
+stopped matching what the agent was given, then keeps the decision or reopens the case.
 
 ### Recall notices
 
@@ -62,17 +79,11 @@ from capsule.notices import check_notice
 notice_id = check_notice(public_key, request.headers, body)
 ```
 
-A replay first runs each decision again with the original facts. Only if that repeats the original
-decision every time is it run with the corrected facts, and only a changed decision goes to review.
-
-The agent uses fixed rules by default, so it gives the same answers every time. `--model` takes any
-LangChain chat model instead, such as `ollama:qwen3:4b`. Set `LANGSMITH_TRACING` or
-`OTEL_EXPORTER_OTLP_ENDPOINT` to trace it.
-
 ## Development
 
 ```sh
 uv run pytest -n auto -m "not kafka"
+cd review-ui && npm test
 ```
 
 `docker compose --profile full up --detach --wait` adds Kafka, the mock bank, Keycloak and
