@@ -13,7 +13,7 @@ from capsule.api.limits import Limiter, MemoryLimiter, RedisLimiter
 from capsule.database import database_url
 from capsule.definitions import load
 from capsule.receipts import StoredValues, Values
-from capsule.settings import Keys, context_file, generated_folder
+from capsule.settings import Keys, context_file, embedder, generated_folder
 from capsule.tracing import start_exporting
 
 
@@ -44,4 +44,4 @@ def app_from_environment() -> FastAPI:
     pool: ConnectionPool[Any] = ConnectionPool(
         database_url(), min_size=1, max_size=10, timeout=5, open=False
     )
-    return create_app(Services(pool, context, values, keys.signer, tokens, limiter))
+    return create_app(Services(pool, context, values, keys.signer, tokens, limiter, embedder()))

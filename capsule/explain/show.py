@@ -25,6 +25,13 @@ def as_text(explanation: Explanation) -> str:
             f"  {fact.kind} {fact.source_key} revision {fact.revision}:"
             f" happened {fact.happened_at:%Y-%m-%d %H:%M}, learned {fact.learned_at:%Y-%m-%d %H:%M}"
         )
+    if e.passages:
+        lines += ["", "Policy shown to the agent"]
+    for passage in e.passages:
+        cited = "  (cited)" if passage.cited else ""
+        lines.append(f"  {passage.document} {passage.version}: {passage.section}{cited}")
+    if e.dropped_citations:
+        lines.append(f"  WARNING: {len(e.dropped_citations)} citations were not on any receipt")
     return "\n".join(lines)
 
 

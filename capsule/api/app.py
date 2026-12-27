@@ -1,6 +1,6 @@
 from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
 from contextlib import asynccontextmanager
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
@@ -18,6 +18,7 @@ from capsule.database import Connection
 from capsule.definitions import Context, Lock
 from capsule.explain import explain, read_past
 from capsule.history import Fact
+from capsule.policies import Embedder, WordHashes, readable_documents
 from capsule.receipts import DecisionInput, Values, record_decision, serve
 from capsule.receipts.ledger import text
 from capsule.replay.reviews import open_reviews, resolve
@@ -34,6 +35,7 @@ class Services:
     signer: Signer
     tokens: Tokens
     limiter: Limiter
+    embedder: Embedder = field(default_factory=WordHashes)
 
 
 type Label = Annotated[str, Field(min_length=1, max_length=200, pattern=r"^[^\x00]+$")]
@@ -51,6 +53,8 @@ class ContextRequest(_Body):
     step: Label
     customer_id: Label
     features: Annotated[list[Label], Field(min_length=1, max_length=200)] | None = None
+    policy_question: Annotated[str, Field(min_length=1, max_length=1000)] | None = None
+    """What to look up in the policies this caller may read."""
 
 
 class DecisionRequest(_Body):
@@ -63,6 +67,7 @@ class DecisionRequest(_Body):
     model: Label
     prompt_hash: Label
     code_version: Label
+    citations: Annotated[list[Label], Field(max_length=50)] = []
     inputs: Annotated[dict[Label, Label], Field(max_length=50)] = {}
     recommended: Literal["cleared", "escalated", "blocked"] | None = None
 
@@ -146,6 +151,8 @@ def create_app(services: Services) -> FastAPI:
                 step=body.step,
                 customer_id=body.customer_id,
                 features=body.features,
+                policy_question=body.policy_question,
+                embedder=services.embedder,
             )
             return 201, {
                 "receipt_id": str(receipt.id),
@@ -157,10 +164,24 @@ def create_app(services: Services) -> FastAPI:
                     item.name: {"status": item.status, "age_seconds": item.age_seconds}
                     for item in receipt.items
                 },
+                "passages": [
+                    {
+                        "id": str(passage.id),
+                        "document": passage.document,
+                        "version": passage.version,
+                        "section": passage.section,
+                        "content": passage.content,
+                    }
+                    for passage in receipt.passages
+                ],
             }
 
-        # The definition is part of the request, so changed access rules end old answers.
-        request = {"context": body.model_dump(), "definition": context_hash}
+        # Access is part of the request, so changing it ends old answers.
+        request = {
+            "context": body.model_dump(),
+            "definition": context_hash,
+            "documents": readable_documents(connection, caller.name),
+        }
         status, answer = once(connection, caller.name, key, request, work)
         return JSONResponse(answer, status)
 
@@ -195,13 +216,18 @@ def create_app(services: Services) -> FastAPI:
     @app.get("/v1/decisions/{decision_id}/explain")
     def explain_decision(
         decision_id: UUID,
-        _: Annotated[Caller, Depends(reader)],
+        caller: Annotated[Caller, Depends(reader)],
         connection: Annotated[Connection, Depends(database)],
     ) -> dict[str, Any]:
         """What the agent was given, what was known, and what was true."""
         found = explain(connection, decision_id, services.signer.verifier)
+        readable = readable_documents(connection, caller.name)
         return {
-            **{k: v for k, v in asdict(found).items() if k != "features"},
+            **{k: v for k, v in asdict(found).items() if k not in ("features", "passages")},
+            "passages": [
+                {**asdict(p), "content": p.content if p.document in readable else None}
+                for p in found.passages
+            ],
             "features": [
                 {**asdict(f), "facts": [_fact(fact) for fact in f.facts]} for f in found.features
             ],

@@ -1,5 +1,6 @@
 """Checking that every receipt is unchanged, and that every value on it can be explained."""
 
+import hashlib
 from collections.abc import Iterator, Mapping
 from datetime import datetime
 from typing import Any
@@ -23,6 +24,7 @@ def verify_ledger(connection: Connection, verifier: Verifier) -> list[str]:
             *_search_tables(connection),
             *_definitions(connection),
             *_values(connection),
+            *_passages(connection),
         ]
 
 
@@ -58,6 +60,7 @@ def _search_tables(connection: Connection) -> Iterator[str]:
     signed: dict[str, set[tuple[Any, ...]]] = {
         "receipts": set(),
         "receipt_items": set(),
+        "receipt_passages": set(),
         "decisions": set(),
         "decision_receipts": set(),
         "review_outcomes": set(),
@@ -66,6 +69,8 @@ def _search_tables(connection: Connection) -> Iterator[str]:
         body = row["body"]
         fields = ("case_id", "step", "customer_id", "caller", "context_hash", "served_at")
         signed["receipts"].add((str(row["id"]), *(body[f] for f in fields)))
+        for passage in body.get("passages", []):
+            signed["receipt_passages"].add((str(row["id"]), passage["passage_id"]))
         for item in body["features"]:
             signed["receipt_items"].add(
                 (
@@ -123,6 +128,22 @@ def _values(connection: Connection) -> Iterator[str]:
                 known[value_id] = _rebuilt_wrong(connection, stored)
             if problem := known[value_id]:
                 yield f"receipt {row['id']}: {item['name']} {problem}"
+
+
+def _passages(connection: Connection) -> Iterator[str]:
+    """The policy text must still be what each receipt says was shown."""
+    now = {
+        str(row[0]): (row[1], row[2], row[3], hashlib.sha256(row[4].encode()).hexdigest())
+        for row in connection.execute(
+            "SELECT p.id, v.document, v.version, p.section, p.content"
+            " FROM passages p JOIN document_versions v ON v.id = p.version_id"
+        )
+    }
+    for row in _entries(connection, "receipt"):
+        for passage in row["body"].get("passages", []):
+            shown = tuple(passage[f] for f in ("document", "version", "section", "content_hash"))
+            if now.get(passage["passage_id"]) != shown:
+                yield f"receipt {row['id']}: policy section {passage['section']} was changed"
 
 
 def _stored(connection: Connection, value_id: str) -> FeatureValue | None:
