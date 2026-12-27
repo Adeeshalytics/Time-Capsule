@@ -1,7 +1,7 @@
 """Serving the latest values through Feast's PostgreSQL online store."""
 
 import runpy
-from collections.abc import Collection
+from collections.abc import Collection, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -14,6 +14,8 @@ from psycopg.rows import dict_row
 
 from capsule.database import Connection
 from capsule.definitions import Context
+from capsule.features import FeatureValue
+from capsule.receipts.serve import explained
 
 SCHEMA = "feast"
 
@@ -110,6 +112,13 @@ class FeastValues:
                 value = answer[f"{self._view(name)}__value"][0]
                 found[name] = Online(_as_text(value), UUID(value_id))
         return found
+
+    def latest(
+        self, connection: Connection, customer_id: str, hashes: Mapping[str, str]
+    ) -> dict[str, FeatureValue]:
+        """What Feast has now, matched with the calculations behind it."""
+        online = self.read(customer_id, hashes.keys())
+        return explained(connection, {n: (o.value, o.value_id) for n, o in online.items()})
 
     def _view(self, feature: str) -> str:
         return f"{feature}_v{self.context.features[feature].version}"
