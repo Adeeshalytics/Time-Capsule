@@ -12,7 +12,7 @@ from uuid import UUID, uuid4
 import psycopg
 import typer
 
-from capsule.database import database_url, migrate
+from capsule.database import app_url, database_url, migrate
 from capsule.definitions import Context, Lock, Verdict, compare, load
 from capsule.features import refresh, register
 from capsule.generate import stale, write
@@ -55,6 +55,13 @@ Note = Annotated[str, typer.Option(help="Why")]
 @app.callback()
 def main() -> None:
     """Prove what an AI agent knew when it made a decision."""
+    from capsule.privacy.masking import mask_logs
+
+    # Logging must be safe even when the context file cannot be read.
+    try:
+        mask_logs(load(context_file()).personal_data)
+    except (OSError, ValueError):
+        mask_logs(())
 
 
 @app.command()
@@ -84,12 +91,13 @@ def features(
 
     stop, context = _stop_on_signal(), _context()
     lineage = Lineage.to(lineage_url())
-    with psycopg.connect(database_url(), autocommit=True) as connection:
+    with psycopg.connect(app_url(), autocommit=True) as connection:
         online = None
         if feast:
             from capsule.features.feast import SCHEMA, FeastValues
 
-            connection.execute(f"CREATE SCHEMA IF NOT EXISTS {SCHEMA}".encode())
+            with psycopg.connect(database_url(), autocommit=True) as owner:
+                owner.execute(f"CREATE SCHEMA IF NOT EXISTS {SCHEMA}".encode())
             online = FeastValues.open(database_url(), context, generated_folder())
         while True:
             values = refresh(connection, context)
@@ -202,7 +210,7 @@ def explain(case: Annotated[str, typer.Argument(help="A case or decision ID")]) 
     from capsule.explain import explain as explain_decision
 
     keys = _keys()
-    with psycopg.connect(database_url(), autocommit=True) as connection:
+    with psycopg.connect(app_url(), autocommit=True) as connection:
         try:
             try:
                 decision_id = UUID(case)
@@ -227,7 +235,7 @@ def impact(
         typer.echo("Give either a change or --policy", err=True)
         raise typer.Exit(2)
 
-    with psycopg.connect(database_url(), autocommit=True) as connection:
+    with psycopg.connect(app_url(), autocommit=True) as connection:
         try:
             found = (
                 of_policy(connection, policy)
@@ -256,7 +264,7 @@ def replay(
     from capsule.replay import NoSuchRun, replay_impact
 
     verifier = _keys().signer.verifier
-    with psycopg.connect(database_url(), autocommit=True) as connection:
+    with psycopg.connect(app_url(), autocommit=True) as connection:
         rows = connection.execute("SELECT id, case_id FROM decisions")
         cases: dict[UUID, str] = {row[0]: row[1] for row in rows}
         try:
@@ -289,7 +297,7 @@ def worker(
     from capsule.work import Worker, handlers
 
     stop, verifier = _stop_on_signal(), _keys().signer.verifier
-    jobs = Worker(database_url(), handlers(lambda: open_model(model), verifier, embedder()))
+    jobs = Worker(app_url(), handlers(lambda: open_model(model), verifier, embedder()))
     while not stop.is_set():
         if not jobs.do_one():
             stop.wait(every)
@@ -300,7 +308,7 @@ def load_policies(folder: Annotated[Path, typer.Argument()] = Path("policies")) 
     """Store new policy versions, and make access match the context file."""
     from capsule.policies import ChangedVersion, add_version, apply_access, read_policy
 
-    with psycopg.connect(database_url(), autocommit=True) as connection:
+    with psycopg.connect(app_url(), autocommit=True) as connection:
         try:
             files = sorted(folder.glob("*.md"))
             added = sum(add_version(connection, read_policy(f), embedder()) for f in files)
@@ -319,7 +327,7 @@ def revoke_policy(caller: str, document: str) -> None:
     """
     from capsule.policies import set_access
 
-    with psycopg.connect(database_url(), autocommit=True) as connection:
+    with psycopg.connect(app_url(), autocommit=True) as connection:
         done = set_access(connection, caller, document, allowed=False)
     typer.echo("Access removed" if done else "There was no access to remove")
 
@@ -329,7 +337,7 @@ def list_reviews() -> None:
     """Show decisions that wait for a person."""
     from capsule.replay import open_reviews
 
-    with psycopg.connect(database_url(), autocommit=True) as connection:
+    with psycopg.connect(app_url(), autocommit=True) as connection:
         found = open_reviews(connection)
     for one in found:
         typer.echo(f"{one.id}  {one.case_id}  {one.detail}")
@@ -350,7 +358,7 @@ def resolve_review(
     from capsule.replay import AlreadyResolved, NoSuchReview, resolve
 
     signer = _keys().signer
-    with psycopg.connect(database_url(), autocommit=True) as connection:
+    with psycopg.connect(app_url(), autocommit=True) as connection:
         try:
             resolution: Literal["accepted", "reopened"] = "accepted" if accept else "reopened"
             resolve(connection, signer, review_id, resolution, by=by, reason=note)
@@ -364,6 +372,20 @@ def resolve_review(
 
 
 @app.command()
+def erase(
+    customer: str,
+    yes: Annotated[bool, typer.Option("--yes", help="Do not ask first")] = False,
+) -> None:
+    """Destroy a customer's key, so their personal data can never be read again."""
+    keys = _keys()
+    if not yes:
+        typer.confirm(f"Erase the personal data of {customer} for good?", abort=True)
+    with psycopg.connect(app_url(), autocommit=True) as connection:
+        done = keys.vault.erase(connection, customer)
+    typer.echo("Erased. Receipts still verify" if done else "Already erased")
+
+
+@app.command()
 def verify(
     anchors: Annotated[bool, typer.Option(help="Also compare with the locked anchors")] = True,
 ) -> None:
@@ -371,7 +393,7 @@ def verify(
     from capsule.verify import ObjectAnchors, check_anchors, verify_ledger
 
     verifier, checked = _keys().signer.verifier, 0
-    with psycopg.connect(database_url(), autocommit=True) as connection:
+    with psycopg.connect(app_url(), autocommit=True) as connection:
         problems = verify_facts(connection, verifier) + verify_ledger(connection, verifier)
         if anchors:
             checked, found = check_anchors(connection, ObjectAnchors(object_client()), verifier)
@@ -396,7 +418,7 @@ def save_anchor(
     from capsule.verify import ObjectAnchors, anchor
 
     stop, signer, store = _stop_on_signal(), _keys().signer, ObjectAnchors(object_client())
-    with psycopg.connect(database_url(), autocommit=True) as connection:
+    with psycopg.connect(app_url(), autocommit=True) as connection:
         while True:
             typer.echo(f"Saved {anchor(connection, store, signer)}")
             if not every or stop.wait(every):
@@ -408,7 +430,7 @@ def files(bucket: Annotated[str, typer.Option()] = "bank-drops") -> None:
     """Store every new daily file, then stop."""
     from capsule.ingest.readers import FileReader
 
-    with psycopg.connect(database_url(), autocommit=True) as connection:
+    with psycopg.connect(app_url(), autocommit=True) as connection:
         reader = FileReader(
             object_client(),
             bucket,
@@ -426,7 +448,7 @@ def samples(
     """Store the sample bank data, moved to the present."""
     from capsule.demo import NotLoaded, load_phase
 
-    with psycopg.connect(database_url(), autocommit=True) as connection:
+    with psycopg.connect(app_url(), autocommit=True) as connection:
         sources = _context().ingest_sources()
         try:
             ingester = _ingester(connection)
@@ -443,7 +465,7 @@ def stream() -> None:
     from capsule.ingest.readers import KafkaReader, kafka_consumer
 
     stop = _stop_on_signal()
-    with psycopg.connect(database_url(), autocommit=True) as connection:
+    with psycopg.connect(app_url(), autocommit=True) as connection:
         reader = KafkaReader(
             kafka_consumer(kafka_servers()),
             _ingester(connection),
@@ -455,7 +477,7 @@ def stream() -> None:
 @quarantine.command("list")
 def list_held(limit: Annotated[int, typer.Option()] = 50) -> None:
     """Show the oldest held records."""
-    with psycopg.connect(database_url(), autocommit=True) as connection:
+    with psycopg.connect(app_url(), autocommit=True) as connection:
         rows = connection.execute(
             "SELECT id, source, held_at, failed, detail FROM quarantine WHERE status = 'held'"
             " ORDER BY held_at, id LIMIT %s",
@@ -473,7 +495,7 @@ def release_held(held_id: int, by: Person, note: Note) -> None:
     from capsule.quality.quarantine import release
 
     keys = _keys()
-    with psycopg.connect(database_url(), autocommit=True) as connection:
+    with psycopg.connect(app_url(), autocommit=True) as connection:
         fact_id = _decide(
             lambda: release(
                 connection,
@@ -493,7 +515,7 @@ def reject_held(held_id: int, by: Person, note: Note) -> None:
     """Keep a held record out of the history for good."""
     from capsule.quality.quarantine import reject
 
-    with psycopg.connect(database_url(), autocommit=True) as connection:
+    with psycopg.connect(app_url(), autocommit=True) as connection:
         _decide(lambda: reject(connection, held_id, by=by, note=note))
     typer.echo("Rejected")
 

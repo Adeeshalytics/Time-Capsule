@@ -10,8 +10,9 @@ from psycopg_pool import ConnectionPool
 from capsule.api.app import Services, create_app
 from capsule.api.auth import KeycloakTokens, LocalTokens, Tokens
 from capsule.api.limits import Limiter, MemoryLimiter, RedisLimiter
-from capsule.database import database_url
+from capsule.database import app_url, database_url
 from capsule.definitions import load
+from capsule.privacy.masking import mask_logs
 from capsule.receipts import StoredValues, Values
 from capsule.settings import Keys, context_file, embedder, generated_folder
 from capsule.tracing import start_exporting
@@ -24,6 +25,7 @@ def local_tokens(keys: Keys) -> LocalTokens:
 def app_from_environment() -> FastAPI:
     start_exporting("context-api")
     keys, context = Keys.load(), load(context_file())
+    mask_logs(context.personal_data)
 
     tokens: Tokens = local_tokens(keys)
     if issuer := os.environ.get("CAPSULE_ISSUER"):
@@ -42,6 +44,6 @@ def app_from_environment() -> FastAPI:
         values = FeastValues.open(database_url(), context, generated_folder())
 
     pool: ConnectionPool[Any] = ConnectionPool(
-        database_url(), min_size=1, max_size=10, timeout=5, open=False
+        app_url(), min_size=1, max_size=10, timeout=5, open=False
     )
     return create_app(Services(pool, context, values, keys.signer, tokens, limiter, embedder()))

@@ -57,9 +57,10 @@ def resolve(
     if not by.strip() or not reason.strip():
         raise ValueError("a review needs a name and a reason")
     with connection.transaction():
-        # Locked so that two people cannot both resolve it.
+        # The chain's lock, taken early so that two people cannot both resolve it.
+        connection.execute("SELECT pg_advisory_xact_lock(7203114, 3)")
         row = connection.execute(
-            "SELECT decision_id FROM reviews WHERE id = %s FOR NO KEY UPDATE",
+            "SELECT decision_id FROM reviews WHERE id = %s",
             [review_id],
         ).fetchone()
         if row is None:
