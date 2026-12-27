@@ -196,16 +196,24 @@ public final class Generator {
 
       var hiddenName = sighting(customer, "phone-x", when);
       hiddenName.put("owner_full_name", "Nimali Perera");
-      send(before, "devices", hiddenName);
+      scatter("devices", hiddenName);
       bad.add(new Bad("devices", null, "readable"));
       before.add(
+          random.nextInt(before.size()),
           new Event(
               "transactions", customer, "{\"broken\":".getBytes(StandardCharsets.UTF_8)));
       bad.add(new Bad("transactions", null, "readable"));
     }
 
+    /** Bad records turn up anywhere in a feed, not together at the end. */
+    private void scatter(String source, Map<String, Object> record) {
+      var event =
+          new Event(source, (String) record.get("customer_id"), JSON.writeValueAsBytes(record));
+      before.add(random.nextInt(before.size()), event);
+    }
+
     private void addBad(String source, Map<String, Object> record, String problem) {
-      send(before, source, record);
+      scatter(source, record);
       bad.add(new Bad(source, (String) record.get(keyOf(source)), problem));
     }
 

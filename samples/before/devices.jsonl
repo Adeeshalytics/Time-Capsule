@@ -1227,6 +1227,7 @@
 {"device_event_id":"D001247","customer_id":"C0153","revision":1,"seen_at":"2026-11-02T10:10:00Z","device_id":"phone-C0153-1"}
 {"device_event_id":"D001248","customer_id":"C0153","revision":1,"seen_at":"2026-11-06T10:10:00Z","device_id":"phone-C0153-1"}
 {"device_event_id":"D001249","customer_id":"C0153","revision":1,"seen_at":"2026-11-10T10:10:00Z","device_id":"phone-C0153-1"}
+{"device_event_id":"D001631","customer_id":"C0199","revision":1,"seen_at":"2026-11-26T10:10:00Z","device_id":"phone-x","owner_full_name":"Nimali Perera"}
 {"device_event_id":"D001250","customer_id":"C0153","revision":1,"seen_at":"2026-11-14T10:10:00Z","device_id":"phone-C0153-1"}
 {"device_event_id":"D001251","customer_id":"C0153","revision":1,"seen_at":"2026-11-18T10:10:00Z","device_id":"phone-C0153-1"}
 {"device_event_id":"D001252","customer_id":"C0153","revision":1,"seen_at":"2026-11-22T10:10:00Z","device_id":"phone-C0153-1"}
@@ -1625,4 +1626,3 @@
 {"device_event_id":"D001546","customer_id":"C0190","revision":1,"seen_at":"2026-11-14T10:10:00Z","device_id":"phone-C0190-1"}
 {"device_event_id":"D001582","customer_id":"C0194","revision":1,"seen_at":"2026-11-30T10:10:00Z","device_id":"phone-C0194-1"}
 {"device_event_id":"D001615","customer_id":"C0199","revision":1,"seen_at":"2026-11-02T10:10:00Z","device_id":"phone-C0199-1"}
-{"device_event_id":"D001631","customer_id":"C0199","revision":1,"seen_at":"2026-11-26T10:10:00Z","device_id":"phone-x","owner_full_name":"Nimali Perera"}

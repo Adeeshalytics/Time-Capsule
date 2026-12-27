@@ -11,7 +11,11 @@ from capsule.history import NewFact, append
 from capsule.ingest.archive import Archive
 from capsule.ingest.records import Malformed, Message, Source, Unreadable, parse, to_fact
 from capsule.privacy import CustomerErased, Vault
+from capsule.quality import failures
 from capsule.signing import Signer
+
+# One bad record in a small batch is not a bad batch, whatever the percentage says.
+FEWEST_TO_STOP = 5
 
 
 @dataclass(frozen=True)
@@ -61,13 +65,39 @@ class Ingester:
             lines = [canonical({"origin": m.origin, "record": record}) for m, record in records]
             batch_hash = self.archive.save_batch(b"\n".join(lines) + b"\n")
 
+        seen = self._held_before([message for message, _ in records])
+        repeated = len(seen)
+        records = [(m, record) for m, record in records if m.origin not in seen]
+
         facts: list[tuple[NewFact, Message, dict[str, Any]]] = []
         for message, record in records:
             try:
                 facts.append((to_fact(source, record), message, record))
             except Malformed as error:
                 held.append(Held(message, "well_formed", str(error), record))
-        return self._store(source, len(messages), batch_hash, facts, held)
+        # A withdrawn version adds no values, so there is nothing to check.
+        checked = [item for item in facts if not item[0].withdrawn]
+        bad = {
+            checked[failure.row][1].origin: failure
+            for failure in failures(source.checks, [record for _, _, record in checked])
+        }
+        for _, message, record in facts:
+            if failure := bad.get(message.origin):
+                held.append(Held(message, failure.column, failure.detail, record))
+        facts = [item for item in facts if item[1].origin not in bad]
+
+        if len(held) >= FEWEST_TO_STOP and len(held) > source.max_bad_rows * len(messages):
+            detail = f"{len(held)} of {len(messages)} records in this batch failed"
+            held += [Held(message, "batch", detail, record) for _, message, record in facts]
+            facts = []
+        return self._store(source, len(messages), batch_hash, facts, held, repeated)
+
+    def _held_before(self, messages: list[Message]) -> set[str]:
+        """Records already in quarantine wait for a person, even if they are sent again."""
+        rows = self.connection.execute(
+            "SELECT origin FROM quarantine WHERE origin = ANY(%s)", [[m.origin for m in messages]]
+        )
+        return {row[0] for row in rows}
 
     def _encrypt(self, source: Source, record: dict[str, Any]) -> dict[str, Any]:
         return self.vault.encrypt(self.connection, record["customer_id"], record, source.personal)
@@ -79,8 +109,9 @@ class Ingester:
         batch_hash: str | None,
         facts: list[tuple[NewFact, Message, dict[str, Any]]],
         held: list[Held],
+        repeated: int,
     ) -> Outcome:
-        added = repeated = 0
+        added = 0
         with self.connection.transaction():
             if batch_hash is not None:
                 result = append(
@@ -91,7 +122,7 @@ class Ingester:
                     signer=self.signer,
                     on_conflict="collect",
                 )
-                added, repeated = len(result.facts), result.repeated
+                added, repeated = len(result.facts), repeated + result.repeated
                 conflicts = {id(fact) for fact in result.conflicts}
                 held = held + [
                     Held(message, "consistent", "this revision arrived with other content", record)
