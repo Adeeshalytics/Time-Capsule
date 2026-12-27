@@ -1,0 +1,81 @@
+import base64
+import json
+import os
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import boto3
+from botocore.config import Config
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+from capsule.privacy import Vault
+from capsule.signing import Signer
+
+
+class MissingKeys(Exception):
+    pass
+
+
+@dataclass(frozen=True)
+class Keys:
+    """The two secrets that must never be stored in the database."""
+
+    vault: Vault
+    signer: Signer
+
+    @classmethod
+    def load(cls) -> "Keys":
+        """Read keys from the environment, or from the key file `capsule init` creates."""
+        master, signing = (
+            os.environ.get("CAPSULE_MASTER_KEY"),
+            os.environ.get("CAPSULE_SIGNING_KEY"),
+        )
+        if not (master and signing):
+            path = key_file()
+            if not path.exists():
+                raise MissingKeys(
+                    "run `capsule init`, or set CAPSULE_MASTER_KEY and CAPSULE_SIGNING_KEY"
+                )
+            saved = json.loads(path.read_text())
+            master, signing = saved["master_key"], saved["signing_key"]
+        return cls(
+            Vault(base64.b64decode(master, validate=True)),
+            Signer(Ed25519PrivateKey.from_private_bytes(base64.b64decode(signing, validate=True))),
+        )
+
+    @staticmethod
+    def create() -> bool:
+        """Create the key file. Returns False, changing nothing, if there already is one."""
+        path = key_file()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        content = {
+            "master_key": base64.b64encode(Vault.new_master_key()).decode(),
+            "signing_key": base64.b64encode(Signer.generate().key.private_bytes_raw()).decode(),
+        }
+        try:
+            descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        except FileExistsError:
+            return False
+        with os.fdopen(descriptor, "w") as file:
+            json.dump(content, file)
+        return True
+
+
+def key_file() -> Path:
+    return Path(os.environ.get("CAPSULE_KEY_FILE", ".capsule/keys.json"))
+
+
+def kafka_servers() -> str:
+    return os.environ.get("CAPSULE_KAFKA_SERVERS", "127.0.0.1:9094")
+
+
+def object_client() -> Any:
+    return boto3.client(
+        "s3",
+        endpoint_url=os.environ.get("CAPSULE_S3_ENDPOINT", "http://127.0.0.1:8334"),
+        aws_access_key_id=os.environ.get("CAPSULE_S3_ACCESS_KEY", "capsule"),
+        aws_secret_access_key=os.environ.get("CAPSULE_S3_SECRET_KEY", "capsule-local-only"),
+        region_name=os.environ.get("CAPSULE_S3_REGION", "us-east-1"),
+        config=Config(s3={"addressing_style": "path"}, retries={"mode": "standard"}),
+    )
