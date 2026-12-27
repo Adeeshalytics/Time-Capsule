@@ -34,7 +34,7 @@ def test_the_future_cannot_be_read(client: TestClient) -> None:
 def test_reading_the_past_is_recorded_but_cannot_support_a_decision(
     client: TestClient, connection: Connection
 ) -> None:
-    row = connection.execute("SELECT clock_timestamp()").fetchone()
+    row = connection.execute("SELECT store_now()").fetchone()
     assert row is not None
     now = row[0]
     body = {"customer_id": "c1", "happened_before": now.isoformat()}

@@ -227,7 +227,7 @@ def _in_force(
         " ORDER BY number DESC LIMIT 1",
         [[UUID(i) for i in body["receipt_ids"]]],
     ).fetchone()
-    clock = connection.execute("SELECT clock_timestamp()").fetchone()
+    clock = connection.execute("SELECT store_now()").fetchone()
     if row is None or clock is None:
         return []
     receipt = row[0]

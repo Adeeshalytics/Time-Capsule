@@ -37,7 +37,7 @@ POLICIES = [read_policy(path) for path in sorted(Path("policies").glob("*.md"))]
 
 
 def now(connection: Connection) -> datetime:
-    row = connection.execute("SELECT clock_timestamp()").fetchone()
+    row = connection.execute("SELECT store_now()").fetchone()
     assert row is not None
     moment: datetime = row[0]
     return moment
