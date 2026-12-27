@@ -1,5 +1,5 @@
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 from uuid import UUID
 
@@ -10,6 +10,7 @@ from capsule.database import Connection
 from capsule.history import NewFact, append
 from capsule.ingest.archive import Archive
 from capsule.ingest.records import Malformed, Message, Source, Unreadable, parse, to_fact
+from capsule.lineage import Lineage
 from capsule.privacy import CustomerErased, Vault
 from capsule.quality import failures
 from capsule.signing import Signer
@@ -41,6 +42,7 @@ class Ingester:
     vault: Vault
     signer: Signer
     run_id: UUID
+    lineage: Lineage = field(default_factory=Lineage)
 
     def ingest(self, source: Source, messages: Sequence[Message]) -> Outcome:
         """Archive a batch, then add its facts. Safe to repeat after a failure at any point."""
@@ -90,7 +92,12 @@ class Ingester:
             detail = f"{len(held)} of {len(messages)} records in this batch failed"
             held += [Held(message, "batch", detail, record) for _, message, record in facts]
             facts = []
-        return self._store(source, len(messages), batch_hash, facts, held, repeated)
+        outcome = self._store(source, len(messages), batch_hash, facts, held, repeated)
+        if batch_hash is not None:
+            batch = f"batch/{batch_hash}"
+            self.lineage.record("ingest", [f"feed/{source.name}"], [batch, "table/quarantine"])
+            self.lineage.record(f"store_{source.name}", [batch], [f"facts/{source.name}"])
+        return outcome
 
     def _held_before(self, messages: list[Message]) -> set[str]:
         """Records already in quarantine wait for a person, even if they are sent again."""

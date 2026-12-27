@@ -74,6 +74,10 @@ def generated_folder() -> Path:
     return Path(os.environ.get("CAPSULE_GENERATED", "generated"))
 
 
+def lineage_url() -> str | None:
+    return os.environ.get("OPENLINEAGE_URL")
+
+
 def kafka_servers() -> str:
     return os.environ.get("CAPSULE_KAFKA_SERVERS", "127.0.0.1:9094")
 
