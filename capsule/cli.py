@@ -10,11 +10,13 @@ import typer
 
 from capsule.database import database_url, migrate
 from capsule.definitions import Context, Lock, Verdict, compare, load
+from capsule.features import refresh, register
 from capsule.generate import stale, write
 from capsule.history import verify_facts
 from capsule.ingest.archive import ObjectArchive
 from capsule.ingest.pipeline import Ingester
 from capsule.ingest.readers import FileReader, KafkaReader, kafka_consumer
+from capsule.lineage import Lineage
 from capsule.quality.quarantine import CannotRelease, reject, release
 from capsule.settings import (
     Keys,
@@ -23,6 +25,7 @@ from capsule.settings import (
     generated_folder,
     kafka_servers,
     key_file,
+    lineage_url,
     object_client,
 )
 
@@ -50,6 +53,36 @@ def init() -> None:
         typer.echo(f"Tables    {len(migrate(connection))} migrations applied")
     ObjectArchive(object_client()).prepare()
     typer.echo("Archive   ready")
+
+
+@app.command()
+def features(
+    every: Annotated[
+        int, typer.Option(help="Seconds between refreshes. 0 refreshes once and stops.")
+    ] = 0,
+    feast: Annotated[bool, typer.Option(help="Also load the values into Feast")] = False,
+) -> None:
+    """Calculate features from new facts."""
+    stop, context = _stop_on_signal(), _context()
+    lineage = Lineage.to(lineage_url())
+    with psycopg.connect(database_url(), autocommit=True) as connection:
+        online = None
+        if feast:
+            from capsule.features.feast import SCHEMA, FeastValues
+
+            connection.execute(f"CREATE SCHEMA IF NOT EXISTS {SCHEMA}".encode())
+            online = FeastValues.open(database_url(), context, generated_folder())
+        while True:
+            values = refresh(connection, context)
+            if values:
+                sources = sorted({f"facts/{f.source}" for f in context.features.values()})
+                names = [f"feature/{name}" for name in sorted(context.features)]
+                lineage.record("features", sources, names)
+            loaded = online.load_new(connection, register(connection, context)) if online else 0
+            if values or loaded or not every:
+                typer.echo(f"{len(values)} values calculated, {loaded} loaded into Feast")
+            if not every or stop.wait(every):
+                break
 
 
 @app.command()
@@ -81,9 +114,7 @@ def files(bucket: Annotated[str, typer.Option()] = "bank-drops") -> None:
 @ingest.command()
 def stream() -> None:
     """Store events from Kafka until stopped."""
-    stop = threading.Event()
-    for name in (signal.SIGINT, signal.SIGTERM):
-        signal.signal(name, lambda *_: stop.set())
+    stop = _stop_on_signal()
     with psycopg.connect(database_url(), autocommit=True) as connection:
         reader = KafkaReader(
             kafka_consumer(kafka_servers()),
@@ -181,6 +212,13 @@ def diff(old_lock: Path) -> None:
         raise typer.Exit(1)
 
 
+def _stop_on_signal() -> threading.Event:
+    stop = threading.Event()
+    for name in (signal.SIGINT, signal.SIGTERM):
+        signal.signal(name, lambda *_: stop.set())
+    return stop
+
+
 def _context() -> Context:
     try:
         return load(context_file())
@@ -192,7 +230,12 @@ def _context() -> Context:
 def _ingester(connection: psycopg.Connection) -> Ingester:
     keys = _keys()
     return Ingester(
-        connection, ObjectArchive(object_client()), keys.vault, keys.signer, run_id=uuid4()
+        connection,
+        ObjectArchive(object_client()),
+        keys.vault,
+        keys.signer,
+        run_id=uuid4(),
+        lineage=Lineage.to(lineage_url()),
     )
 
 

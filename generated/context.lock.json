@@ -140,10 +140,10 @@
     "version": "1.0.0"
   },
   "features": {
-    "avg_amount_30d": "3536390a01072c9bc7b98324649a5e2dce53af1980b168a54f887f47de102b5c",
-    "countries_7d": "30c6b98bae28c4bcd63391e5d4a156bce0fa62cc44d2aebaee912e3e90419ee1",
-    "new_device": "36a1f228d42c7c55439809edccf9f01820e8ab1c2885bfd6a6f77200ea4f8b13",
-    "txn_count_24h": "fb9360c6e5bec89d312623ece3a689f729aa8d63a38258554126b73eac73099e"
+    "avg_amount_30d": "d5904a0213992f87e41dd875e38c10b35f676dd681d8cedbc0e6a059ed3cb635",
+    "countries_7d": "5879b3314873b470eab4a408284d26ce0aacab74bda09fa8c940eee20e2c9ab5",
+    "new_device": "bae221234bc6706de6fe45e7e99e0eef6d7f10021748f8938592b0ef249cc86d",
+    "txn_count_24h": "70352efc0b5bffd379d843693204100fcc2c636ec385f237f7f22b1ce71f782a"
   },
   "hash": "7ed799fdfc6c7e7cf6c339dcdbaa4f6a8616285bed31f233cebb169fb0903d1c",
   "name": "fraud-context",
