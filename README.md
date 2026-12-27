@@ -29,6 +29,14 @@ uv run capsule ingest samples after
 uv run capsule explain case-1001
 ```
 
+Loading the late data prints a run ID. Give it to `capsule impact` to list every decision it affects,
+and use `capsule verify` to check that nothing stored was changed:
+
+```sh
+uv run capsule impact <run ID>
+uv run capsule verify
+```
+
 The agent uses fixed rules by default, so it gives the same answers every time. `--model` takes any
 LangChain chat model instead, such as `ollama:qwen3:4b`. Set `LANGSMITH_TRACING` or
 `OTEL_EXPORTER_OTLP_ENDPOINT` to trace it.
