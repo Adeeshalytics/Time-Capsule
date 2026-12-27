@@ -111,6 +111,32 @@ services:
       retries: 30
     mem_limit: 640m
 
+  redis:
+    profiles: [full]
+    image: valkey/valkey:9.2.2-alpine
+    ports:
+      - "127.0.0.1:${CAPSULE_REDIS_PORT:-6380}:6379"
+
+  keycloak:
+    profiles: [full]
+    image: quay.io/keycloak/keycloak:26.8.4
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_HOSTNAME: http://127.0.0.1:${CAPSULE_KEYCLOAK_PORT:-8086}
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HEALTH_ENABLED: "true"
+      JAVA_OPTS_KC_HEAP: -Xms128m -Xmx384m
+    volumes:
+      - ./deploy/keycloak:/opt/keycloak/data/import:ro
+    ports:
+      - "127.0.0.1:${CAPSULE_KEYCLOAK_PORT:-8086}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+    mem_limit: 900m
+
 volumes:
   postgres-data:
   object-data:
