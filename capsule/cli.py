@@ -20,6 +20,7 @@ from capsule.history import verify_facts
 from capsule.settings import (
     Keys,
     MissingKeys,
+    anchor_days,
     context_file,
     generated_folder,
     kafka_servers,
@@ -55,12 +56,14 @@ def main() -> None:
 def init() -> None:
     """Create the keys, tables and buckets. Safe to run again."""
     from capsule.ingest.archive import ObjectArchive
+    from capsule.verify import ObjectAnchors
 
     created = Keys.create()
     typer.echo(f"Keys      {'created' if created else 'kept'} in {key_file()}")
     with psycopg.connect(database_url(), autocommit=True) as connection:
         typer.echo(f"Tables    {len(migrate(connection))} migrations applied")
     ObjectArchive(object_client()).prepare()
+    ObjectAnchors(object_client(), keep_days=anchor_days()).prepare()
     typer.echo("Archive   ready")
 
 
@@ -208,16 +211,43 @@ def explain(case: Annotated[str, typer.Argument(help="A case or decision ID")]) 
 
 
 @app.command()
-def verify() -> None:
-    """Check that no stored fact was changed, removed or added outside the store."""
-    keys = _keys()
+def verify(
+    anchors: Annotated[bool, typer.Option(help="Also compare with the locked anchors")] = True,
+) -> None:
+    """Find any changed fact, receipt or decision, and any value that cannot be explained."""
+    from capsule.verify import ObjectAnchors, check_anchors, verify_ledger
+
+    verifier, checked = _keys().signer.verifier, 0
     with psycopg.connect(database_url(), autocommit=True) as connection:
-        problems = verify_facts(connection, keys.signer.verifier)
+        problems = verify_facts(connection, verifier) + verify_ledger(connection, verifier)
+        if anchors:
+            checked, found = check_anchors(connection, ObjectAnchors(object_client()), verifier)
+            problems += found
     for problem in problems:
         typer.echo(problem, err=True)
     if problems:
+        typer.echo(f"{len(problems)} problems found", err=True)
         raise typer.Exit(1)
-    typer.echo("Fact history is intact")
+    typer.echo("Facts, receipts and decisions are intact, and every value was rebuilt")
+    if anchors:
+        typer.echo(
+            f"Matched {checked} anchors" if checked else "No anchors yet: run capsule anchor"
+        )
+
+
+@app.command("anchor")
+def save_anchor(
+    every: Annotated[int, typer.Option(help="Seconds between anchors. 0 saves one.")] = 0,
+) -> None:
+    """Save the latest hashes in locked storage, so later rewriting can be found."""
+    from capsule.verify import ObjectAnchors, anchor
+
+    stop, signer, store = _stop_on_signal(), _keys().signer, ObjectAnchors(object_client())
+    with psycopg.connect(database_url(), autocommit=True) as connection:
+        while True:
+            typer.echo(f"Saved {anchor(connection, store, signer)}")
+            if not every or stop.wait(every):
+                break
 
 
 @ingest.command()
