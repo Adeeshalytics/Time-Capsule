@@ -1,3 +1,4 @@
+import time
 from datetime import timedelta
 
 import pytest
@@ -6,9 +7,17 @@ from capsule.database import Connection
 from capsule.features import refresh, register
 from capsule.impact import Cause, UnknownChange, of_facts, of_formula, positions_of
 from capsule.signing import Signer
-from tests.explain.test_explain import decide, payment, phone
+from tests.explain.test_explain import (
+    ask,
+    conclude,
+    decide,
+    payment,
+    payment_now,
+    phone,
+    store_time,
+)
 from tests.features.helpers import CONTEXT
-from tests.history.helpers import add
+from tests.history.helpers import add, fact
 from tests.impact.helpers import ALERTS, PLANTED, decide_alert, decide_all, load
 
 pytestmark = pytest.mark.database
@@ -81,6 +90,68 @@ def test_a_customer_the_store_did_not_know(connection: Connection, signer: Signe
         ("countries_7d", None, "1"),
         ("txn_count_24h", None, "1"),
     }
+
+
+def test_any_first_record_turns_an_unknown_count_into_zero(
+    connection: Connection, signer: Signer
+) -> None:
+    decide(connection, signer)
+    late = add(connection, signer, phone("d1", 60, "a")).facts
+    effects = of_facts(connection, [f.position for f in late]).effects
+    assert {(e.feature, e.before, e.after) for e in effects} == {
+        ("countries_7d", None, "0"),
+        ("new_device", None, "true"),
+        ("txn_count_24h", None, "0"),
+    }
+
+
+def test_late_data_during_a_wait_for_approval(ready: Connection, signer: Signer) -> None:
+    """The agent had already been answered, so a person approving later changes nothing."""
+    receipt_id = ask(ready, signer)
+    late = add(ready, signer, phone("d2", 30, "b")).facts
+    conclude(ready, signer, receipt_id)
+    (effect,) = of_facts(ready, [f.position for f in late]).effects
+    assert (effect.feature, effect.cause) == ("new_device", Cause.LATE_DATA)
+
+
+def test_what_happens_during_a_wait_for_approval(ready: Connection, signer: Signer) -> None:
+    receipt_id = ask(ready, signer)
+    later = add(ready, signer, payment_now(ready, "t3")).facts
+    conclude(ready, signer, receipt_id)
+    assert of_facts(ready, [f.position for f in later]).effects == []
+
+
+def test_changes_that_cancel_out(ready: Connection, signer: Signer) -> None:
+    decide(ready, signer)
+    first = add(ready, signer, payment("t8", 40)).facts
+    add(ready, signer, payment("x1", 5, customer_id="c2"))
+    second = add(ready, signer, payment("t8", 40, revision=2, withdrawn=True)).facts
+    impact = of_facts(ready, [f.position for f in first + second])
+    assert (impact.considered, impact.effects) == (1, [])
+
+
+def test_a_correction_is_compared_with_the_revision_before_it(
+    ready: Connection, signer: Signer
+) -> None:
+    decide(ready, signer)
+    fixed = add(ready, signer, payment("t2", 50, "900.00", revision=2)).facts
+    (effect,) = of_facts(ready, [f.position for f in fixed]).effects
+    assert (effect.feature, effect.before, effect.after) == ("avg_amount_30d", "600.00", "700.00")
+
+
+def test_a_record_dated_after_the_value_was_calculated(ready: Connection, signer: Signer) -> None:
+    """The store held it all along, but its time only came before the value was served."""
+    due = store_time(ready) + timedelta(seconds=2)
+    value = {"amount_lkr": "600.00", "country": "LK"}
+    early = add(ready, signer, fact("t3", happened_at=due, value=value)).facts
+    refresh(ready, CONTEXT)
+    assert store_time(ready) < due, "calculating took too long for this test to mean anything"
+    while store_time(ready) <= due:
+        time.sleep(0.1)
+    decide(ready, signer)
+    (effect,) = of_facts(ready, [f.position for f in early]).effects
+    assert (effect.feature, effect.served) == ("txn_count_24h", "2")
+    assert (effect.before, effect.after, effect.cause) == ("2", "3", Cause.SLOW_PIPELINE)
 
 
 def test_someone_elses_facts_in_between_are_left_out(ready: Connection, signer: Signer) -> None:
