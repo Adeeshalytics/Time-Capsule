@@ -37,9 +37,11 @@ check
 echo x >> "$work/bundle/image.txt"
 if check; then echo "A changed file was accepted" >&2; exit 1; fi
 echo "$image" > "$work/bundle/image.txt"
-touch "$work/bundle/extra"
-if check; then echo "An added file was accepted" >&2; exit 1; fi
-rm "$work/bundle/extra"
+for name in extra .extra ..extra; do
+  touch "$work/bundle/$name"
+  if check; then echo "An added file was accepted: $name" >&2; exit 1; fi
+  rm "$work/bundle/$name"
+done
 check
 
 say "Install where there is no internet"

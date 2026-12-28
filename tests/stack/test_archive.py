@@ -28,15 +28,23 @@ def archive() -> ObjectArchive:
 
 
 def test_a_saved_batch_cannot_be_removed(archive: ObjectArchive) -> None:
-    name = archive.save_batch(b"a batch")
-    assert archive.save_batch(b"a batch") == name
+    batch = uuid4().bytes  # A batch left by an earlier run may have outlived its lock.
+    name = archive.save_batch(batch)
+    assert archive.save_batch(batch) == name
     versions = archive.client.list_object_versions(Bucket=archive.batches, Prefix=name)["Versions"]
     assert len(versions) == 1
     with pytest.raises(ClientError, match=r"AccessDenied|Access Denied"):
         archive.client.delete_object(
             Bucket=archive.batches, Key=name, VersionId=versions[0]["VersionId"]
         )
-    assert archive.read_batch(name) == b"a batch"
+    assert archive.read_batch(name) == batch
+
+
+def test_the_lock_lasts_as_long_as_asked() -> None:
+    client, bucket = object_client(), "capsule-test-kept"
+    ObjectArchive(client, bucket, "capsule-test-unreadable", keep_batches_days=30).prepare()
+    rule = client.get_object_lock_configuration(Bucket=bucket)["ObjectLockConfiguration"]["Rule"]
+    assert rule["DefaultRetention"] == {"Mode": "COMPLIANCE", "Days": 30}
 
 
 def test_an_overwritten_batch_is_noticed(archive: ObjectArchive) -> None:
