@@ -8,6 +8,9 @@ if TYPE_CHECKING:
     from capsule.definitions.models import Feature
 
 
+KNOWN_FACTS = "facts_as_of(%(at)s, %(known)s, %(customer)s)"
+"""Where every query gets its facts, so a comparison can take some of them away."""
+
 _ZERO_IF_KNOWN = "CASE WHEN EXISTS (SELECT 1 FROM known) THEN {} END"
 
 
@@ -36,7 +39,7 @@ def feature_sql(feature: Feature) -> str:
             )
     return f"""\
 WITH known AS (
-    SELECT * FROM facts_as_of(%(at)s, %(known)s, %(customer)s)
+    SELECT * FROM {KNOWN_FACTS}
 ), used AS (
     SELECT fact_id, position, happened_at, value
     FROM known

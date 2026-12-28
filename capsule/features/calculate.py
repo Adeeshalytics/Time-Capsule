@@ -11,8 +11,12 @@ from psycopg.types.json import Jsonb
 from capsule.database import Connection
 from capsule.definitions import Context
 from capsule.definitions.lock import feature_hash
-from capsule.definitions.sql import feature_sql
+from capsule.definitions.sql import KNOWN_FACTS, feature_sql
 from capsule.history import position_at
+
+_FACTS_WITHOUT = (
+    "facts_without(%(at)s, %(known)s, %(customer)s, %(absent)s::bigint[], %(unseen)s::bigint[])"
+)
 
 
 @dataclass(frozen=True)
@@ -58,16 +62,29 @@ def recalculate(
     customer_id: str,
     happened_before: datetime,
     known_up_to: int,
+    *,
+    absent: Collection[int] = (),
+    unseen: Collection[int] = (),
 ) -> Calculated:
-    """What a definition gives for one customer at any two cut-offs. Stores nothing."""
+    """What a definition gives for one customer at any two cut-offs. Stores nothing.
+
+    It can also leave out facts by position: `absent` ones as if they had never arrived, `unseen`
+    ones as if they had arrived but happened later.
+    """
     found = connection.execute(
         "SELECT query FROM feature_definitions WHERE hash = %s", [definition_hash]
     ).fetchone()
     if found is None:
         raise KeyError(definition_hash)
-    row = connection.execute(
-        found[0], {"at": happened_before, "known": known_up_to, "customer": customer_id}
-    ).fetchone()
+    query, values = (
+        found[0],
+        {"at": happened_before, "known": known_up_to, "customer": customer_id},
+    )
+    if absent or unseen:
+        assert query.count(KNOWN_FACTS) == 1
+        query = query.replace(KNOWN_FACTS, _FACTS_WITHOUT)
+        values |= {"absent": list(absent), "unseen": list(unseen)}
+    row = connection.execute(query, values).fetchone()
     assert row is not None
     return Calculated(row[0], row[1])
 

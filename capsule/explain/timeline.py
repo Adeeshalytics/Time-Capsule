@@ -17,31 +17,36 @@ from capsule.history import Fact, position_at
 class Moment:
     at: datetime
     decision: bool
-    """Whether this is the moment of the decision, rather than new records arriving."""
+    """Whether this is when the agent was given its context, rather than new records arriving."""
     values: dict[str, str | None]
-    """What the store would have said at this moment about the time of the decision."""
+    """What the store would have said at this moment about the time the agent was answered."""
     facts: list[Fact]
 
 
 def timeline(connection: Connection, decision_id: UUID) -> list[Moment]:
     """One moment for each batch about this customer, and one for the decision itself."""
     row = connection.execute(
-        "SELECT customer_id, decided_at FROM decisions WHERE id = %s", [decision_id]
+        "SELECT customer_id FROM decisions WHERE id = %s", [decision_id]
     ).fetchone()
     if row is None:
         raise NoSuchDecision(str(decision_id))
-    customer_id, decided_at = row
-    hashes: dict[str, str] = dict(
-        connection.execute(
-            "SELECT DISTINCT ON (i.name) i.name, i.definition_hash"
-            " FROM decision_receipts d JOIN receipt_items i USING (receipt_id)"
-            " JOIN ledger l ON l.id = d.receipt_id"
-            " WHERE d.decision_id = %s AND i.definition_hash IS NOT NULL"
-            " ORDER BY i.name, l.number DESC",
-            [decision_id],
-        ).fetchall()
-    )
-    decided = position_at(connection, decided_at)
+    customer_id = row[0]
+    served = connection.execute(
+        "SELECT DISTINCT ON (i.name) i.name, i.definition_hash, r.served_at"
+        " FROM decision_receipts d JOIN receipt_items i USING (receipt_id)"
+        " JOIN receipts r ON r.id = d.receipt_id JOIN ledger l ON l.id = d.receipt_id"
+        " WHERE d.decision_id = %s AND i.definition_hash IS NOT NULL"
+        " ORDER BY i.name, l.number DESC",
+        [decision_id],
+    ).fetchall()
+    last = connection.execute(
+        "SELECT max(r.served_at) FROM decision_receipts d JOIN receipts r ON r.id = d.receipt_id"
+        " WHERE d.decision_id = %s",
+        [decision_id],
+    ).fetchone()
+    assert last is not None
+    answered_at: datetime = last[0]
+    answered = position_at(connection, answered_at)
     with connection.cursor(row_factory=class_row(Fact)) as cursor:
         # A corrected record can have belonged to another customer in some of its versions.
         facts = cursor.execute(
@@ -52,16 +57,16 @@ def timeline(connection: Connection, decision_id: UUID) -> list[Moment]:
 
     def moment(at: datetime, position: int, arrived: list[Fact], *, decision: bool) -> Moment:
         values = {
-            name: recalculate(connection, found, customer_id, decided_at, position).value
-            for name, found in sorted(hashes.items())
+            name: recalculate(connection, found, customer_id, served_at, position).value
+            for name, found, served_at in served
         }
         return Moment(at, decision, values, arrived)
 
     before: list[Moment] = []
     after: list[Moment] = []
-    for (late, _), batch in groupby(facts, key=lambda f: (f.position > decided, f.batch_hash)):
+    for (late, _), batch in groupby(facts, key=lambda f: (f.position > answered, f.batch_hash)):
         arrived = list(batch)
-        last = arrived[-1]
-        found = moment(last.learned_at, last.position, arrived, decision=False)
+        newest = arrived[-1]
+        found = moment(newest.learned_at, newest.position, arrived, decision=False)
         (after if late else before).append(found)
-    return [*before, moment(decided_at, decided, [], decision=True), *after]
+    return [*before, moment(answered_at, answered, [], decision=True), *after]

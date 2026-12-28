@@ -35,7 +35,7 @@ class FeatureAnswer:
     calculated_at: str | None
     causes: list[Cause]
     facts: list[Fact]
-    """The facts learned after the decision that changed the answer."""
+    """The facts learned after the agent was answered that changed the answer."""
 
 
 @dataclass(frozen=True)
@@ -64,6 +64,7 @@ class Explanation:
     erased: bool
     """Whether the customer's personal data was destroyed, so not everything can be shown."""
     known_up_to: int
+    """The last fact the store held when the agent was given its context."""
     true_up_to: int
     receipt_ids: list[UUID]
     features: list[FeatureAnswer]
@@ -91,18 +92,19 @@ def explain(connection: Connection, decision_id: UUID, verifier: Verifier) -> Ex
         raise NoSuchDecision(str(decision_id))
     body, decided_at = row
     receipts = connection.execute(
-        "SELECT l.id, l.body FROM decision_receipts d JOIN ledger l ON l.id = d.receipt_id"
+        "SELECT l.id, l.body, r.served_at FROM decision_receipts d"
+        " JOIN ledger l ON l.id = d.receipt_id JOIN receipts r ON r.id = d.receipt_id"
         " WHERE d.decision_id = %s ORDER BY l.number",
         [decision_id],
     ).fetchall()
-    known_up_to = position_at(connection, decided_at)
     true_up_to = latest_position(connection)
 
     # If a fact was served more than once, the last one is what the agent decided on.
-    items: dict[str, dict[str, Any]] = {}
-    for _, receipt in receipts:
-        items |= {item["name"]: item for item in receipt["features"]}
-    entries = [decision_id, *(receipt_id for receipt_id, _ in receipts)]
+    items: dict[str, tuple[dict[str, Any], datetime]] = {}
+    for _, receipt, served_at in receipts:
+        items |= {item["name"]: (item, served_at) for item in receipt["features"]}
+    receipt_ids = [receipt_id for receipt_id, _, _ in receipts]
+    entries = [decision_id, *receipt_ids]
     return Explanation(
         decision_id=decision_id,
         case_id=body["case_id"],
@@ -114,12 +116,12 @@ def explain(connection: Connection, decision_id: UUID, verifier: Verifier) -> Ex
         decided_at=decided_at,
         genuine=all(is_genuine(connection, entry, verifier) for entry in entries),
         erased=_erased(connection, body["customer_id"]),
-        known_up_to=known_up_to,
+        known_up_to=position_at(connection, receipts[-1][2]),
         true_up_to=true_up_to,
-        receipt_ids=[receipt_id for receipt_id, _ in receipts],
+        receipt_ids=receipt_ids,
         features=[
-            _answer(connection, item, body["customer_id"], decided_at, known_up_to, true_up_to)
-            for _, item in sorted(items.items())
+            _answer(connection, *items[name], body["customer_id"], true_up_to)
+            for name in sorted(items)
         ],
         passages=_passages(connection, decision_id, body.get("citations", [])),
         dropped_citations=body.get("dropped_citations", []),
@@ -152,17 +154,17 @@ def _erased(connection: Connection, customer_id: str) -> bool:
 def _answer(
     connection: Connection,
     item: dict[str, Any],
+    served_at: datetime,
     customer_id: str,
-    decided_at: datetime,
-    known_up_to: int,
     true_up_to: int,
 ) -> FeatureAnswer:
     if item["definition_hash"] is None:
         # Hidden by access rules, so the receipt names no definition.
         return FeatureAnswer(item["name"], item["status"], None, None, None, None, [], [])
     definition = item["definition_hash"]
-    known = recalculate(connection, definition, customer_id, decided_at, known_up_to)
-    true = recalculate(connection, definition, customer_id, decided_at, true_up_to)
+    known_up_to = position_at(connection, served_at)
+    known = recalculate(connection, definition, customer_id, served_at, known_up_to)
+    true = recalculate(connection, definition, customer_id, served_at, true_up_to)
     causes, facts = [], []
     if item["status"] in ("served", "missing") and item["value"] != known.value:
         causes.append(Cause.SLOW_PIPELINE)
