@@ -6,11 +6,23 @@ that record affects and shows which of them would change.
 
 The demo is a fraud-alert agent working on synthetic bank data. No bank is involved.
 
-**Status:** early development.
-
 ## Try it
 
-Requires [uv](https://docs.astral.sh/uv/) and Docker.
+With Docker and a clone of this repository:
+
+```sh
+docker compose run --rm demo
+```
+
+An agent decides 90 fraud alerts, 80 late or corrected records arrive, and the demo shows what the
+agent knew at the time, which decisions the records reach, and which would change. Then it edits a
+stored receipt to show that `capsule verify` notices. It takes about a minute once the image is
+built, and ends with a link to the review screen, where you can move through time and resolve a case.
+Remove everything with `docker compose --profile demo down --volumes`.
+
+## Step by step
+
+Requires [uv](https://docs.astral.sh/uv/) as well.
 
 ```sh
 docker compose up --detach --wait
@@ -77,6 +89,37 @@ each one with the public key from their subscription:
 from capsule.notices import check_notice
 
 notice_id = check_notice(public_key, request.headers, body)
+```
+
+## Kubernetes
+
+```sh
+helm install capsule deploy/helm/time-capsule --namespace capsule --create-namespace \
+  --set demo.enabled=true
+```
+
+`demo.enabled` adds a database and storage inside the cluster and plays the demo. For real use, leave
+it off and give `existingSecret` and `storage.endpoint`, as described in
+[values.yaml](deploy/helm/time-capsule/values.yaml). Only the setup job gets the database owner's
+address. `monitoring.enabled` adds metrics, alerts and a Grafana dashboard for the Prometheus operator.
+
+[deploy/terraform](deploy/terraform) creates a demo server on AWS that has no open ports.
+
+### Without internet
+
+[bundle.sh](deploy/offline/bundle.sh) packs Kubernetes, the images and the chart into one folder.
+[install.sh](deploy/offline/install.sh) refuses to install if a signature or hash is wrong, or if a
+file was added. [test.sh](deploy/offline/test.sh) proves it on a machine with no internet, in CI.
+
+### Releases
+
+A `v*` tag builds x86 and ARM images, scans them, and publishes them with an SBOM, the chart and
+Cosign signatures. To check an image:
+
+```sh
+cosign verify ghcr.io/adeeshalytics/time-capsule:0.1.0 \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  --certificate-identity-regexp '^https://github\.com/Adeeshalytics/Time-Capsule/'
 ```
 
 ## Development
