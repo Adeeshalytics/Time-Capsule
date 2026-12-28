@@ -30,6 +30,8 @@ resource "aws_security_group" "demo" {
   vpc_id      = data.aws_vpc.default.id
 }
 
+# Image registries and package mirrors have no fixed addresses to list.
+#trivy:ignore:AWS-0104
 resource "aws_vpc_security_group_egress_rule" "https" {
   security_group_id = aws_security_group.demo.id
   description       = "Images, packages and Session Manager"
