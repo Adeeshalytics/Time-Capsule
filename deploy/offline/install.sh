@@ -16,9 +16,10 @@ esac
 
 cosign verify-blob --bundle checksums.txt.sigstore.json "$@" checksums.txt
 sha256sum -c --quiet checksums.txt
-for file in *; do
+for file in * .[!.]* ..?*; do
+  [ -e "$file" ] || [ -L "$file" ] || continue
   case $file in checksums.txt | checksums.txt.sigstore.json) continue ;; esac
-  grep -q "  $file\$" checksums.txt || { echo "$file is not in the signed list" >&2; exit 1; }
+  cut -c67- checksums.txt | grep -qxF -- "$file" || { echo "$file is not in the signed list" >&2; exit 1; }
 done
 echo "Every signature and hash is right"
 [ -z "${CHECK_ONLY:-}" ] || exit 0
