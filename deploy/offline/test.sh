@@ -37,10 +37,10 @@ check
 echo x >> "$work/bundle/image.txt"
 if check; then echo "A changed file was accepted" >&2; exit 1; fi
 echo "$image" > "$work/bundle/image.txt"
-for name in extra .extra ..extra; do
-  touch "$work/bundle/$name"
-  if check; then echo "An added file was accepted: $name" >&2; exit 1; fi
-  rm "$work/bundle/$name"
+for added in extra .extra ..extra; do
+  touch "$work/bundle/$added"
+  if check; then echo "An added file was accepted: $added" >&2; exit 1; fi
+  rm "$work/bundle/$added"
 done
 check
 
