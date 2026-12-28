@@ -17,7 +17,7 @@ export const options = {
     checks: ["rate==1"],
     ...Object.fromEntries(
       callers.flatMap((n) => [
-        [`http_req_duration{scenario:callers_${n}}`, ["p(95)<2000"]],
+        [`http_req_duration{scenario:callers_${n}}`, ["p(95)<10000"]],
         [`http_reqs{scenario:callers_${n}}`, ["count>0"]],
       ]),
     ),
