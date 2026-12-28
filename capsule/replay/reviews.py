@@ -39,12 +39,14 @@ class Review:
 
 
 def open_reviews(connection: Connection, limit: int = 100) -> list[Review]:
+    """Unanswered reviews, oldest first, each with the latest replay that changed the decision."""
     with connection.cursor(row_factory=class_row(Review)) as cursor:
         return cursor.execute(
             "SELECT r.id, r.decision_id, d.case_id, d.customer_id, p.detail,"
             " p.original, p.control, p.corrected, r.opened_at"
             " FROM reviews r JOIN decisions d ON d.id = r.decision_id"
-            " JOIN replays p ON p.id = r.replay_id"
+            " JOIN LATERAL (SELECT * FROM replays WHERE decision_id = r.decision_id"
+            "  AND result = 'changed' ORDER BY created_at DESC LIMIT 1) p ON true"
             " WHERE NOT EXISTS (SELECT 1 FROM review_outcomes o WHERE o.review_id = r.id)"
             " ORDER BY r.opened_at, r.id LIMIT %s",
             [limit],
