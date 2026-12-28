@@ -142,6 +142,8 @@ The last two come from [tests/load](tests/load) on a laptop with Docker Desktop.
   request rate above.
 - **Rules by default.** The results use a fixed-rules agent. They show that the pipeline works, and say
   nothing about how a language model would behave. No real model has been measured yet.
+- **Replay needs the same version.** A decision made by one release is reported as inconclusive by the
+  next, because the difference could come from the code.
 - **Full control defeats it.** Someone with both the signing key and the database could rewrite the
   chain. Only the anchors in locked storage would then show it.
 - **Synthetic only.** No bank has used it, and the Terraform files have not been applied.

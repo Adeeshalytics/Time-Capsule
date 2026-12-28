@@ -1,3 +1,4 @@
+from importlib.metadata import version
 from pathlib import Path
 from typing import Any
 from uuid import UUID, uuid4
@@ -54,7 +55,7 @@ def decide_alert(connection: Connection, signer: Signer, alert: Alert) -> UUID:
         agent_version=VERSION,
         model=model.name,
         prompt_hash=model.prompt_hash,
-        code_version="0.1.0",
+        code_version=version("time-capsule"),
         inputs=alert.model_dump(),
         citations=judged.citations,
     )
