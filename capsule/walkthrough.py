@@ -1,6 +1,7 @@
 """The whole story on synthetic data: decide, correct, explain, replay, and catch tampering."""
 
 import json
+import time
 from collections import Counter
 from collections.abc import Callable
 from contextlib import AbstractContextManager
@@ -96,10 +97,12 @@ class Walkthrough:
         self.say(as_text(explain(self.connection, decision, self.signer.verifier)))
 
         self._title("4. Which other decisions did those records reach?")
+        started = time.perf_counter()
         found = of_facts(self.connection, positions_of(self.connection, run_id))
+        took = time.perf_counter() - started
         self.say(
             f"They could reach {found.considered} decisions,"
-            f" and {len(found.decisions)} of those had a fact wrong"
+            f" and {len(found.decisions)} of those had a fact wrong. Found in {took:.1f} seconds"
         )
         for cause, count in Counter(effect.cause for effect in found.effects).most_common():
             self.say(f"  {count} values because of {cause}")

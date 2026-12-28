@@ -122,6 +122,34 @@ cosign verify ghcr.io/adeeshalytics/time-capsule:0.1.0 \
   --certificate-identity-regexp '^https://github\.com/Adeeshalytics/Time-Capsule/'
 ```
 
+## Results
+
+Measured on synthetic data with a known answer key. CI repeats the first three on every change.
+
+| | |
+| --- | --- |
+| Changed values found after 80 late or corrected records | 90 of 90, none missed, none wrongly flagged |
+| Decisions that would change, of 60 affected | 30, all sent to a person |
+| Random histories in which new facts never changed a past view | 250 on each run |
+| Added time to save a signed receipt | 17 ms at the median (28.5 ms against 11.2 ms) |
+| Requests per second with 1, 8 and 32 callers | 12, 24 and 29, with none failing |
+
+The last two come from [tests/load](tests/load) on a laptop with Docker Desktop.
+
+## Limits
+
+- **One writer.** Receipts form a single chain, so they are saved one at a time, which limits the
+  request rate above.
+- **Rules by default.** The results use a fixed-rules agent. They show that the pipeline works, and say
+  nothing about how a language model would behave. No real model has been measured yet.
+- **Full control defeats it.** Someone with both the signing key and the database could rewrite the
+  chain. Only the anchors in locked storage would then show it.
+- **Synthetic only.** No bank has used it, and the Terraform files have not been applied.
+
+## AI assistance
+
+Claude, by Anthropic, wrote the code, tests and documentation, working from the author's project plan.
+
 ## Development
 
 ```sh
