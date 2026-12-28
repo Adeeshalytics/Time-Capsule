@@ -21,6 +21,7 @@ from capsule.settings import (
     Keys,
     MissingKeys,
     anchor_days,
+    archive_days,
     context_file,
     embedder,
     generated_folder,
@@ -83,7 +84,7 @@ def init() -> None:
         if login := os.environ.get("CAPSULE_APP_DATABASE_URL"):
             allow_login(connection, login)
             typer.echo("Login     ready for the application")
-    ObjectArchive(object_client()).prepare()
+    ObjectArchive(object_client(), keep_batches_days=archive_days()).prepare()
     ObjectAnchors(object_client(), keep_days=anchor_days()).prepare()
     typer.echo("Archive   ready")
 
@@ -547,9 +548,17 @@ def erase(
 ) -> None:
     """Destroy a customer's key, so their personal data can never be read again."""
     keys = _keys()
-    if not yes:
-        typer.confirm(f"Erase the personal data of {customer} for good?", abort=True)
     with psycopg.connect(app_url(), autocommit=True) as connection:
+        known = connection.execute(
+            "SELECT 1 FROM facts WHERE customer_id = %(id)s"
+            " UNION ALL SELECT 1 FROM customer_keys WHERE customer_id = %(id)s LIMIT 1",
+            {"id": customer},
+        ).fetchone()
+        if not known:
+            typer.echo("No such customer, so nothing was erased", err=True)
+            raise typer.Exit(1)
+        if not yes:
+            typer.confirm(f"Erase the personal data of {customer} for good?", abort=True)
         done = keys.vault.erase(connection, customer)
     typer.echo("Erased. Receipts still verify" if done else "Already erased")
 

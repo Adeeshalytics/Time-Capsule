@@ -16,13 +16,16 @@ existingSecret: ""
 storage:
   endpoint: ""
   region: us-east-1
+  # How long new objects are locked. Nobody can shorten this for objects already saved.
   anchorDays: 365
+  archiveDays: 1
 
 # Leave empty to use tokens from `capsule token`, or give a Keycloak realm.
 signIn:
   issuer: ""
   keysUrl: ""
 
+# Without Redis each API pod counts requests alone, so the limit below grows with the number of pods.
 redisUrl: ""
 kafkaServers: ""
 requestsPerMinute: 600
