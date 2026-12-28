@@ -18,5 +18,5 @@ variable "k3s_version" {
 variable "chart_version" {
   description = "Released chart version to install"
   type        = string
-  default     = "0.1.0"
+  default     = "0.1.1"
 }

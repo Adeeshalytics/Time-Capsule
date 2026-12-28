@@ -2,7 +2,7 @@ name: time-capsule
 
 x-capsule: &capsule
   profiles: [demo]
-  image: ghcr.io/adeeshalytics/time-capsule:0.1.0
+  image: ghcr.io/adeeshalytics/time-capsule:0.1.1
   build: .
   environment: &capsule-settings
     CAPSULE_DATABASE_URL: postgresql://capsule:capsule@postgres:5432/capsule
