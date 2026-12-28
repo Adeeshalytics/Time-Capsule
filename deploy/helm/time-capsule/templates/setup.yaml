@@ -1,0 +1,42 @@
+{{- $name := include "capsule.name" . }}
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ $name }}
+  labels: {{- include "capsule.labels" . | nindent 4 }}
+automountServiceAccountToken: false
+---
+# A new job for each release and upgrade. Everything else waits until its tables exist.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ $name }}-setup-{{ .Release.Revision }}
+  labels: {{- include "capsule.labels" . | nindent 4 }}
+spec:
+  backoffLimit: 10
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels:
+        {{- include "capsule.selector" . | nindent 8 }}
+        app.kubernetes.io/component: setup
+    spec:
+      {{- include "capsule.pod" . | nindent 6 }}
+      restartPolicy: OnFailure
+      initContainers:
+        - name: init
+          {{- include "capsule.container" . | nindent 10 }}
+          args: [init]
+          env:
+            {{- include "capsule.env" . | nindent 12 }}
+            - name: CAPSULE_DATABASE_URL
+              valueFrom: {secretKeyRef: {name: {{ include "capsule.secret" . }}, key: owner-database-url}}
+            - name: CAPSULE_APP_DATABASE_URL
+              valueFrom: {secretKeyRef: {name: {{ include "capsule.secret" . }}, key: database-url}}
+          resources: {{- toYaml .Values.jobs.resources | nindent 12 }}
+      containers:
+        - name: policies
+          {{- include "capsule.container" . | nindent 10 }}
+          args: [policies, load]
+          env: {{- include "capsule.appEnv" . | nindent 12 }}
+          resources: {{- toYaml .Values.jobs.resources | nindent 12 }}

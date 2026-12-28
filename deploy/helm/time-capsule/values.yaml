@@ -1,0 +1,101 @@
+image:
+  repository: ghcr.io/adeeshalytics/time-capsule
+  # The chart's appVersion if empty. A digest wins over a tag.
+  tag: ""
+  digest: ""
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+# A Secret with these keys. Only the setup job sees `owner-database-url`.
+#   master-key, signing-key          base64, as `capsule init` writes them
+#   owner-database-url               may create tables and roles
+#   database-url                     the application's login, created by the setup job
+#   s3-access-key, s3-secret-key
+existingSecret: ""
+
+storage:
+  endpoint: ""
+  region: us-east-1
+  anchorDays: 365
+
+# Leave empty to use tokens from `capsule token`, or give a Keycloak realm.
+signIn:
+  issuer: ""
+  keysUrl: ""
+
+redisUrl: ""
+kafkaServers: ""
+requestsPerMinute: 600
+tracingEndpoint: ""
+# `rules`, or a chat model such as ollama:qwen3:4b
+model: rules
+# Hosts that recall notices may be sent to
+noticeHosts: []
+
+api:
+  autoscaling: {min: 2, max: 6, cpu: 70}
+  resources:
+    requests: {cpu: 200m, memory: 384Mi}
+    limits: {memory: 768Mi}
+worker:
+  replicas: 1
+  resources:
+    requests: {cpu: 100m, memory: 384Mi}
+    limits: {memory: 1Gi}
+auditor:
+  replicas: 1
+  # The address other agents use, shown on its A2A card
+  url: ""
+  resources:
+    requests: {cpu: 50m, memory: 256Mi}
+    limits: {memory: 512Mi}
+features:
+  everySeconds: 30
+  resources:
+    requests: {cpu: 100m, memory: 384Mi}
+    limits: {memory: 768Mi}
+metrics:
+  resources:
+    requests: {cpu: 20m, memory: 128Mi}
+    limits: {memory: 256Mi}
+# Reads the bank's topics. Runs only when kafkaServers is set.
+ingest:
+  resources:
+    requests: {cpu: 100m, memory: 384Mi}
+    limits: {memory: 1Gi}
+jobs:
+  anchor: "0 * * * *"
+  verify: "15 * * * *"
+  resources:
+    requests: {cpu: 100m, memory: 384Mi}
+    limits: {memory: 1Gi}
+
+ingress:
+  enabled: false
+  className: ""
+  # Any host if empty
+  host: ""
+  tlsSecret: ""
+
+networkPolicy:
+  enabled: true
+  # Which pods may call the API and the auditor. Empty means any pod in this namespace.
+  callers: []
+  # Where pods may connect besides each other and DNS, as NetworkPolicy egress rules
+  egress: []
+
+# Needs the Prometheus operator
+monitoring:
+  enabled: false
+  labels: {}
+
+# PostgreSQL and object storage inside the cluster, for trying it out. Not for real data.
+demo:
+  enabled: false
+  # Play the whole story once, into an empty store
+  run: true
+  storage: 2Gi
+  postgres:
+    image: pgvector/pgvector:1.0.0-pg18
+  objects:
+    image: chrislusf/seaweedfs:4.59

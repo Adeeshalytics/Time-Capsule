@@ -1,0 +1,37 @@
+#!/bin/bash
+set -euo pipefail
+
+mkdir -p /var/lib/rancher/k3s/server/manifests
+cat > /var/lib/rancher/k3s/server/manifests/time-capsule.yaml <<'YAML'
+apiVersion: helm.cattle.io/v1
+kind: HelmChart
+metadata:
+  name: capsule
+  namespace: kube-system
+spec:
+  chart: oci://ghcr.io/adeeshalytics/charts/time-capsule
+  version: ${chart_version}
+  targetNamespace: capsule
+  createNamespace: true
+  valuesContent: |-
+    demo: {enabled: true}
+    api: {autoscaling: {min: 1, max: 2}}
+    ingress: {enabled: true}
+    networkPolicy:
+      callers:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: kube-system}
+          podSelector:
+            matchLabels: {app.kubernetes.io/name: traefik}
+YAML
+
+release="https://github.com/k3s-io/k3s/releases/download/${k3s_version}"
+cd "$(mktemp -d)"
+curl -fsSLO --retry 5 "$release/k3s"
+curl -fsSLO --retry 5 "$release/sha256sum-amd64.txt"
+grep ' k3s$' sha256sum-amd64.txt | sha256sum --check
+install -m 755 k3s /usr/local/bin/k3s
+
+# The installer sets up the service around the binary checked above.
+curl -fsSL --retry 5 "https://raw.githubusercontent.com/k3s-io/k3s/${k3s_version}/install.sh" \
+  | INSTALL_K3S_SKIP_DOWNLOAD=true sh -
