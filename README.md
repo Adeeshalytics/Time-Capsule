@@ -121,7 +121,7 @@ A `v*` tag builds x86 and ARM images, scans them, and publishes them with an SBO
 Cosign signatures. To check an image:
 
 ```sh
-cosign verify ghcr.io/adeeshalytics/time-capsule:0.1.1 \
+cosign verify ghcr.io/adeeshalytics/time-capsule:0.1.2 \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
   --certificate-identity-regexp '^https://github\.com/Adeeshalytics/Time-Capsule/'
 ```

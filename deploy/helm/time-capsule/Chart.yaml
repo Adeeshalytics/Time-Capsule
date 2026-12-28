@@ -2,7 +2,7 @@ apiVersion: v2
 name: time-capsule
 description: Governed facts for AI agents, with signed proof of what each agent knew
 type: application
-version: 0.1.1
-appVersion: 0.1.1
+version: 0.1.2
+appVersion: 0.1.2
 kubeVersion: ">=1.30.0-0"
 home: https://github.com/Adeeshalytics/Time-Capsule
