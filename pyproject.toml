@@ -1,6 +1,6 @@
 [project]
 name = "time-capsule"
-version = "0.1.1"
+version = "0.1.2"
 description = "Proves what an AI agent knew when it made a decision, and finds the decisions a late correction affects."
 readme = "README.md"
 license = "Apache-2.0"
