@@ -5,7 +5,15 @@ import pytest
 from capsule.database import Connection
 from capsule.explain import NoSuchDecision, explain, timeline
 from capsule.signing import Signer
-from tests.explain.test_explain import decide, payment, phone, ready  # noqa: F401
+from tests.explain.test_explain import (  # noqa: F401
+    ask,
+    conclude,
+    decide,
+    payment,
+    payment_now,
+    phone,
+    ready,
+)
 from tests.history.helpers import add
 
 pytestmark = pytest.mark.database
@@ -47,3 +55,15 @@ def test_a_record_moved_to_another_customer_is_still_seen(
 def test_an_unknown_decision(connection: Connection) -> None:
     with pytest.raises(NoSuchDecision):
         timeline(connection, uuid4())
+
+
+def test_the_agent_answers_before_a_person_approves(
+    ready: Connection,  # noqa: F811
+    signer: Signer,
+) -> None:
+    receipt_id = ask(ready, signer)
+    add(ready, signer, phone("d2", 30, "b"), payment_now(ready, "t3"), batch="late")
+    moments = timeline(ready, conclude(ready, signer, receipt_id))
+    assert [m.decision for m in moments[-2:]] == [True, False]
+    assert [m.values["new_device"] for m in moments[-2:]] == ["false", "true"]
+    assert [m.values["txn_count_24h"] for m in moments[-2:]] == ["2", "2"]

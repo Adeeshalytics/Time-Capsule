@@ -108,6 +108,7 @@ def serve(
         served_at: datetime | None = None
         items: list[Item] = []
         passages: list[Passage] = []
+        limit = max((d.top_k for d in context.documents.values()), default=0)
 
         def make_body(_: UUID, now: datetime) -> dict[str, Any]:
             nonlocal served_at, items, passages
@@ -127,7 +128,7 @@ def serve(
                     at=now,
                     known_at=now,
                     embedder=embedder or WordHashes(),
-                    limit=max((d.top_k for d in context.documents.values()), default=0),
+                    limit=limit,
                     vector=vector,
                 )
             return {
@@ -141,6 +142,9 @@ def serve(
                 "served_at": text(now),
                 "features": [asdict(item) for item in items],
                 "policy_question": policy_question,
+                "policy_search": None
+                if policy_question is None
+                else {"documents": sorted(context.documents), "limit": limit},
                 "passages": [
                     {
                         "passage_id": str(passage.id),

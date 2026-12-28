@@ -26,12 +26,25 @@ def payment(key: str, minutes: int, amount: str = "500.00", **changes: Any) -> N
     return fact(key, happened_at=ago(minutes), value=value, **changes)
 
 
+def store_time(connection: Connection) -> datetime:
+    row = connection.execute("SELECT store_now()").fetchone()
+    assert row is not None
+    now: datetime = row[0]
+    return now
+
+
+def payment_now(connection: Connection, key: str) -> NewFact:
+    """Timed by the store's clock, so it is certain to follow everything already stored."""
+    value = {"amount_lkr": "90.00", "country": "LK"}
+    return fact(key, happened_at=store_time(connection), value=value)
+
+
 def phone(key: str, minutes: int, device: str) -> NewFact:
     return fact(key, kind="devices", happened_at=ago(minutes), value={"device_id": device})
 
 
-def decide(connection: Connection, signer: Signer) -> UUID:
-    receipt = serve(
+def ask(connection: Connection, signer: Signer) -> UUID:
+    return serve(
         connection,
         CONTEXT,
         StoredValues(),
@@ -40,11 +53,17 @@ def decide(connection: Connection, signer: Signer) -> UUID:
         case_id="case-1",
         step="triage",
         customer_id="c1",
-    )
-    decision_id, _ = record_decision(
-        connection, signer, caller="fraud-agent", decision=decision(receipt.id)
-    )
-    return decision_id
+    ).id
+
+
+def conclude(connection: Connection, signer: Signer, receipt_id: UUID) -> UUID:
+    return record_decision(connection, signer, caller="fraud-agent", decision=decision(receipt_id))[
+        0
+    ]
+
+
+def decide(connection: Connection, signer: Signer) -> UUID:
+    return conclude(connection, signer, ask(connection, signer))
 
 
 def answers(explanation: Explanation) -> dict[str, FeatureAnswer]:
@@ -122,3 +141,16 @@ def test_an_edited_receipt_is_reported(ready: Connection, signer: Signer) -> Non
 def test_an_unknown_decision(connection: Connection, signer: Signer) -> None:
     with pytest.raises(NoSuchDecision):
         explain(connection, uuid4(), signer.verifier)
+
+
+def test_a_decision_that_waited_for_approval(ready: Connection, signer: Signer) -> None:
+    """The agent chose from what it was given, whenever a person approved it."""
+    receipt_id = ask(ready, signer)
+    late = add(ready, signer, phone("d2", 30, "b"), payment_now(ready, "t3")).facts[0]
+    refresh(ready, CONTEXT)
+    explanation = explain(ready, conclude(ready, signer, receipt_id), signer.verifier)
+    device, count = (answers(explanation)[name] for name in ("new_device", "txn_count_24h"))
+    assert (device.known, device.true, device.causes) == ("false", "true", [Cause.LATE_DATA])
+    assert [f.fact_id for f in device.facts] == [late.fact_id]
+    assert explanation.known_up_to == late.position - 1
+    assert (count.known, count.true, count.causes) == ("2", "2", [])
