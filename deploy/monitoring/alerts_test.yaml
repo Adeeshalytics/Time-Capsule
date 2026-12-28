@@ -1,0 +1,47 @@
+rule_files: [alerts.yaml]
+evaluation_interval: 1m
+tests:
+  - name: a healthy store raises nothing
+    interval: 1m
+    input_series:
+      - {series: 'capsule_store_up{instance="a"}', values: "1x240"}
+      - {series: 'capsule_verification_problems{instance="a"}', values: "0x240"}
+      - {series: 'capsule_verification_age_seconds{instance="a"}', values: "60x240"}
+      - {series: 'capsule_feature_age_seconds{instance="a",feature="new_device"}', values: "200x240"}
+      - {series: 'capsule_quarantine_held{instance="a",source="transactions"}', values: "7x240"}
+      - {series: 'capsule_notices{instance="a",status="dead"}', values: "0x240"}
+    alert_rule_test:
+      - {eval_time: 4h, alertname: RecordsChanged, exp_alerts: []}
+      - {eval_time: 4h, alertname: VerificationOverdue, exp_alerts: []}
+      - {eval_time: 4h, alertname: FeatureStale, exp_alerts: []}
+      - {eval_time: 4h, alertname: QuarantineGrowing, exp_alerts: []}
+      - {eval_time: 4h, alertname: ReceiptsFailing, exp_alerts: []}
+      - {eval_time: 4h, alertname: NoticesUndelivered, exp_alerts: []}
+      - {eval_time: 4h, alertname: StoreUnreachable, exp_alerts: []}
+  - name: each problem raises its alert
+    interval: 1m
+    input_series:
+      - {series: 'capsule_store_up{instance="a"}', values: "1x240"}
+      - {series: 'capsule_verification_problems{instance="a"}', values: "2x240"}
+      - {series: 'capsule_feature_age_seconds{instance="a",feature="new_device"}', values: "1000x240"}
+      - {series: 'capsule_quarantine_held{instance="a",source="transactions"}', values: "0+1x240"}
+      - {series: 'capsule_request_seconds_count{instance="b",route="/v1/context",status="503"}', values: "0+5x240"}
+      - {series: 'capsule_notices{instance="a",status="dead"}', values: "3x240"}
+    promql_expr_test:
+      - expr: count by (alertname) (ALERTS{alertstate="firing"})
+        eval_time: 4h
+        exp_samples:
+          - {labels: '{alertname="RecordsChanged"}', value: 1}
+          - {labels: '{alertname="VerificationOverdue"}', value: 1}
+          - {labels: '{alertname="FeatureStale"}', value: 1}
+          - {labels: '{alertname="QuarantineGrowing"}', value: 1}
+          - {labels: '{alertname="ReceiptsFailing"}', value: 1}
+          - {labels: '{alertname="NoticesUndelivered"}', value: 1}
+  - name: no metrics at all
+    interval: 1m
+    input_series: []
+    promql_expr_test:
+      - expr: count by (alertname) (ALERTS{alertstate="firing"})
+        eval_time: 10m
+        exp_samples:
+          - {labels: '{alertname="StoreUnreachable"}', value: 1}

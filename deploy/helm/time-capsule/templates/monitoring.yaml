@@ -1,0 +1,38 @@
+{{- if .Values.monitoring.enabled }}
+{{- $name := include "capsule.name" . }}
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "capsule.labels" . | nindent 4 }}
+    {{- with .Values.monitoring.labels }}{{ toYaml . | nindent 4 }}{{ end }}
+spec:
+  selector:
+    matchLabels: {{- include "capsule.selector" . | nindent 6 }}
+    matchExpressions:
+      - {key: app.kubernetes.io/component, operator: In, values: [api, metrics]}
+  endpoints:
+    - {targetPort: 9100, interval: 30s}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "capsule.labels" . | nindent 4 }}
+    {{- with .Values.monitoring.labels }}{{ toYaml . | nindent 4 }}{{ end }}
+spec:
+  {{- .Files.Get "files/alerts.yaml" | nindent 2 }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $name }}-dashboard
+  labels:
+    {{- include "capsule.labels" . | nindent 4 }}
+    grafana_dashboard: "1"
+data:
+  time-capsule.json: |
+    {{- .Files.Get "files/dashboard.json" | nindent 4 }}
+{{- end }}

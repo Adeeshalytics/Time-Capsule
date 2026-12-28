@@ -1,0 +1,46 @@
+groups:
+  - name: capsule
+    rules:
+      - alert: RecordsChanged
+        expr: capsule_verification_problems > 0
+        labels: {severity: critical}
+        annotations:
+          summary: "Verification found {{ $value }} changed or missing records"
+          description: Run `capsule verify` to list them. Do not rely on affected receipts.
+      - alert: VerificationOverdue
+        expr: capsule_verification_age_seconds > 7200 or (capsule_store_up == 1 unless on (instance) capsule_verification_age_seconds)
+        for: 30m
+        labels: {severity: warning}
+        annotations:
+          summary: The store has not been verified for two hours
+      - alert: FeatureStale
+        expr: capsule_feature_age_seconds > 900
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.feature }} was last calculated {{ $value | humanizeDuration }} ago"
+          description: Agents get no value once it is too old, so more cases go to people.
+      - alert: QuarantineGrowing
+        expr: sum(capsule_quarantine_held) > 0 and sum(delta(capsule_quarantine_held[1h])) > 0
+        for: 1h
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $value }} records are held, and the number keeps growing"
+      - alert: ReceiptsFailing
+        expr: sum(rate(capsule_request_seconds_count{route="/v1/context",status=~"5.."}[5m])) > 0
+        for: 5m
+        labels: {severity: critical}
+        annotations:
+          summary: Agents are not getting context, because receipts cannot be saved
+      - alert: NoticesUndelivered
+        expr: capsule_notices{status="dead"} > 0
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $value }} recall notices were given up on"
+          description: Run `capsule notices dead`, then `capsule notices resend`.
+      - alert: StoreUnreachable
+        expr: capsule_store_up == 0 or absent(capsule_store_up)
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: The database cannot be read

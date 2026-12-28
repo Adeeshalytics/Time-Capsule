@@ -1,0 +1,15 @@
+{{- $name := include "capsule.name" . }}
+Wait for the setup job, then reach the API:
+
+  kubectl -n {{ .Release.Namespace }} wait --for=condition=complete job/{{ $name }}-setup-{{ .Release.Revision }} --timeout=5m
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ $name }}-api 8000
+{{- if .Values.demo.enabled }}
+{{- if .Values.demo.run }}
+
+Watch the demo, which takes a minute or two and ends with a link to the review screen:
+
+  kubectl -n {{ .Release.Namespace }} logs --follow job/{{ $name }}-demo
+{{- end }}
+
+The demo database and storage are for trying it out, not for real data.
+{{- end }}
