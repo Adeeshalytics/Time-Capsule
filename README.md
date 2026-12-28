@@ -34,7 +34,8 @@ uv run capsule features
 uv run capsule serve
 ```
 
-In a second terminal, decide the alerts, let the late data arrive, and look at one decision again:
+Two of the features are only served for 15 minutes after `capsule features`, so run it again after a
+break. In a second terminal, decide the alerts, let the late data arrive, and look at one decision again:
 
 ```sh
 uv run capsule agent run samples/answers.json
@@ -51,6 +52,9 @@ uv run capsule replay <impact run ID>
 uv run capsule review list
 uv run capsule verify
 ```
+
+`capsule anchor` saves the latest hashes in locked storage. From then on, `capsule verify` also
+notices if the end of the history was cut off or the whole chain was rewritten.
 
 Ask about a case in plain words. Every answer cites the signed receipt it came from:
 
@@ -130,7 +134,7 @@ Measured on synthetic data with a known answer key. CI repeats the first three o
 | --- | --- |
 | Changed values found after 80 late or corrected records | 90 of 90, none missed, none wrongly flagged |
 | Decisions that would change, of 60 affected | 30, all sent to a person |
-| Random histories in which new facts never changed a past view | 250 on each run |
+| Random histories in which new facts never changed a past view | 2,000 on each run |
 | Added time to save a signed receipt | 17 ms at the median (28.5 ms against 11.2 ms) |
 | Requests per second with 1, 8 and 32 callers | 12, 24 and 29, with none failing |
 
@@ -147,7 +151,10 @@ The last two come from [tests/load](tests/load) on a laptop with Docker Desktop.
 - **Full control defeats it.** Someone with both the signing key and the database could rewrite the
   chain. Only the anchors in locked storage would then show it.
 - **One signing key per store.** The key decides which anchors belong to a store, so two stores must not
-  share one.
+  share one. It cannot be replaced yet.
+- **Not everything is signed.** `capsule verify` covers facts, receipts, decisions, answers about the
+  past and review outcomes, with the values and policy text they show. Impact and replay results,
+  policy dates, access grants and quarantined records are not.
 - **Synthetic only.** No bank has used it, and the Terraform files have not been applied.
 
 ## AI assistance

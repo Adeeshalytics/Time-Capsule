@@ -96,6 +96,11 @@ def anchor_days() -> int:
     return int(os.environ.get("CAPSULE_ANCHOR_DAYS", "1"))
 
 
+def archive_days() -> int:
+    """How long original batches stay locked. Changing it only affects batches saved afterwards."""
+    return int(os.environ.get("CAPSULE_ARCHIVE_DAYS", "1"))
+
+
 def embedder() -> Embedder:
     """The model that compares policy text. Its name can be any that fastembed knows."""
     return open_embedder(os.environ.get("CAPSULE_EMBEDDINGS", ""))

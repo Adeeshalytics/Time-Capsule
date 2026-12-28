@@ -67,6 +67,8 @@ volumeMounts:
   value: {{ .Values.storage.region | quote }}
 - name: CAPSULE_ANCHOR_DAYS
   value: {{ .Values.storage.anchorDays | quote }}
+- name: CAPSULE_ARCHIVE_DAYS
+  value: {{ .Values.storage.archiveDays | quote }}
 - name: CAPSULE_API
   value: http://{{ include "capsule.name" . }}-api:8000
 - name: CAPSULE_MODEL
