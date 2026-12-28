@@ -161,3 +161,7 @@ cd review-ui && npm test
 
 `docker compose --profile full up --detach --wait` adds Kafka, the mock bank, Keycloak and
 lineage, which the remaining tests need. Ports can be moved with the `CAPSULE_*_PORT` variables in `compose.yaml`.
+
+## License
+
+[Apache 2.0](LICENSE)
