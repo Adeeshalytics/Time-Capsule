@@ -23,7 +23,7 @@ CHAINS = {
 
 class AnchorStore(Protocol):
     def save(self, name: str, data: bytes) -> None: ...
-    def read_all(self, prefix: str) -> Iterator[tuple[str, bytes]]: ...
+    def read_all(self) -> Iterator[tuple[str, bytes]]: ...
 
 
 @dataclass(frozen=True)
@@ -40,10 +40,10 @@ class ObjectAnchors:
     def save(self, name: str, data: bytes) -> None:
         self.client.put_object(Bucket=self.bucket, Key=name, Body=data, IfNoneMatch="*")
 
-    def read_all(self, prefix: str) -> Iterator[tuple[str, bytes]]:
+    def read_all(self) -> Iterator[tuple[str, bytes]]:
         # Every version is read, because a delete only hides a locked object.
         pages = self.client.get_paginator("list_object_versions")
-        for page in pages.paginate(Bucket=self.bucket, Prefix=prefix):
+        for page in pages.paginate(Bucket=self.bucket):
             for version in page.get("Versions", []):
                 found = self.client.get_object(
                     Bucket=self.bucket, Key=version["Key"], VersionId=version["VersionId"]
@@ -74,19 +74,25 @@ def anchor(connection: Connection, store: AnchorStore, signer: Signer) -> str:
 def check_anchors(
     connection: Connection, store: AnchorStore, verifier: Verifier
 ) -> tuple[int, list[str]]:
-    """How many anchors were found, and where the chains no longer match one."""
+    """How many anchors were found, and where the chains no longer match one.
+
+    The signing key decides which anchors belong here. The store's name cannot, because whoever
+    can edit this database can also change the name, and every anchor would seem to be missing.
+    """
     checked, problems = 0, []
     identity = _identity(connection)
-    for name, data in store.read_all(f"{identity}/"):
-        checked += 1
+    for name, data in store.read_all():
         saved = json.loads(data)
         content = saved["content"]
+        if saved["key_id"] not in verifier.keys and content["store"] != identity:
+            continue
+        checked += 1
         signature = bytes.fromhex(saved["signature"])
-        if content["store"] != identity or not verifier.accepts(
-            saved["key_id"], PURPOSE, digest(content), signature
-        ):
+        if not verifier.accepts(saved["key_id"], PURPOSE, digest(content), signature):
             problems.append(f"anchor {name}: the signature is not valid")
             continue
+        if content["store"] != identity:
+            problems.append(f"anchor {name}: was saved for another store with the same key")
         for chain, head in content["heads"].items():
             if head is None:
                 continue
