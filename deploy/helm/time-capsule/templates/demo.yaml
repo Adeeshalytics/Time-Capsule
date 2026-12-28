@@ -1,0 +1,147 @@
+{{- if .Values.demo.enabled }}
+{{- $name := include "capsule.name" . }}
+{{- $secret := printf "%s-demo" $name }}
+{{- $old := (lookup "v1" "Secret" .Release.Namespace $secret).data | default dict }}
+{{- $owner := dig "owner-password" (randAlphaNum 32 | b64enc) $old | b64dec }}
+{{- $app := dig "app-password" (randAlphaNum 32 | b64enc) $old | b64dec }}
+{{- $s3 := dig "s3-secret-key" (randAlphaNum 40 | b64enc) $old | b64dec }}
+{{- $host := printf "%s-postgres:5432/capsule" $name }}
+# Kept when the release is removed, because losing the keys makes stored data unreadable.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ $secret }}
+  labels: {{- include "capsule.labels" . | nindent 4 }}
+  annotations: {helm.sh/resource-policy: keep}
+data:
+  master-key: {{ index $old "master-key" | default (randBytes 64 | b64enc) }}
+  signing-key: {{ index $old "signing-key" | default (randBytes 32 | b64enc) }}
+  owner-password: {{ $owner | b64enc }}
+  app-password: {{ $app | b64enc }}
+  owner-database-url: {{ printf "postgresql://capsule:%s@%s" $owner $host | b64enc }}
+  database-url: {{ printf "postgresql://capsule_login:%s@%s" $app $host | b64enc }}
+  s3-access-key: {{ "capsule" | b64enc }}
+  s3-secret-key: {{ $s3 | b64enc }}
+  s3.json: {{ dict "identities" (list (dict "name" "capsule" "credentials" (list (dict "accessKey" "capsule" "secretKey" $s3)) "actions" (list "Admin" "Read" "Write" "List" "Tagging"))) | toJson | b64enc }}
+{{- range $part, $port := dict "postgres" 5432 "objects" 8333 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}-{{ $part }}
+  labels: {{- include "capsule.labels" $ | nindent 4 }}
+spec:
+  selector:
+    {{- include "capsule.selector" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ $part }}
+  ports:
+    - {name: {{ $part }}, port: {{ $port }}}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ $name }}-{{ $part }}
+  labels: {{- include "capsule.labels" $ | nindent 4 }}
+spec:
+  serviceName: {{ $name }}-{{ $part }}
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "capsule.selector" $ | nindent 6 }}
+      app.kubernetes.io/component: {{ $part }}
+  template:
+    metadata:
+      labels:
+        {{- include "capsule.selector" $ | nindent 8 }}
+        app.kubernetes.io/component: {{ $part }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: {{ $part }}
+          image: {{ (index $.Values.demo $part).image }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          {{- if eq $part "postgres" }}
+          env:
+            - {name: POSTGRES_USER, value: capsule}
+            - {name: POSTGRES_DB, value: capsule}
+            - name: POSTGRES_PASSWORD
+              valueFrom: {secretKeyRef: {name: {{ $secret }}, key: owner-password}}
+          readinessProbe:
+            exec: {command: [pg_isready, -h, 127.0.0.1, -U, capsule]}
+            periodSeconds: 3
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/postgresql}
+          {{- else }}
+          args: [server, -dir=/data, -s3, -s3.config=/etc/seaweedfs/s3.json, -volume.max=200, -master.volumeSizeLimitMB=64]
+          readinessProbe:
+            httpGet: {path: /healthz, port: 8333}
+            periodSeconds: 3
+          volumeMounts:
+            - {name: data, mountPath: /data}
+            - {name: settings, mountPath: /etc/seaweedfs, readOnly: true}
+          {{- end }}
+          resources:
+            requests: {cpu: 100m, memory: 192Mi}
+            limits: {memory: 768Mi}
+      {{- if eq $part "objects" }}
+      volumes:
+        - name: settings
+          secret:
+            secretName: {{ $secret }}
+            items: [{key: s3.json, path: s3.json}]
+      {{- end }}
+  volumeClaimTemplates:
+    - metadata: {name: data}
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: {requests: {storage: {{ $.Values.demo.storage }}}}
+{{- end }}
+{{- if and .Values.demo.run .Release.IsInstall }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ $name }}-demo
+  labels: {{- include "capsule.labels" . | nindent 4 }}
+  annotations: {helm.sh/resource-policy: keep}
+spec:
+  # It needs an empty store, so trying again could not work.
+  backoffLimit: 0
+  template:
+    metadata:
+      labels:
+        {{- include "capsule.selector" . | nindent 8 }}
+        app.kubernetes.io/component: demo
+    spec:
+      {{- include "capsule.pod" . | nindent 6 }}
+      restartPolicy: Never
+      initContainers:
+        - name: wait
+          {{- include "capsule.container" . | nindent 10 }}
+          args: [wait, --api]
+          env: {{- include "capsule.appEnv" . | nindent 12 }}
+          resources:
+            requests: {cpu: 20m, memory: 128Mi}
+            limits: {memory: 256Mi}
+      containers:
+        - name: demo
+          {{- include "capsule.container" . | nindent 10 }}
+          args: [demo]
+          env:
+            {{- include "capsule.env" . | nindent 12 }}
+            - name: CAPSULE_DATABASE_URL
+              valueFrom: {secretKeyRef: {name: {{ $secret }}, key: owner-database-url}}
+            - name: CAPSULE_APP_DATABASE_URL
+              valueFrom: {secretKeyRef: {name: {{ $secret }}, key: database-url}}
+            - {name: CAPSULE_PUBLIC_API, value: "http://127.0.0.1:8000"}
+          resources: {{- toYaml .Values.jobs.resources | nindent 12 }}
+{{- end }}
+{{- end }}

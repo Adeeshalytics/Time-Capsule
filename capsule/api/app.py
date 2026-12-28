@@ -1,3 +1,4 @@
+import time
 from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
 from contextlib import asynccontextmanager
 from dataclasses import asdict, dataclass, field
@@ -20,6 +21,7 @@ from capsule.database import Connection
 from capsule.definitions import Context, Lock
 from capsule.explain import explain, read_past, timeline
 from capsule.history import Fact
+from capsule.metrics import REQUESTS, SERVED
 from capsule.notices import NoticeKey, subscribe, unsubscribe
 from capsule.policies import Embedder, WordHashes, readable_documents
 from capsule.receipts import DecisionInput, Values, record_decision, serve
@@ -135,8 +137,14 @@ def create_app(services: Services) -> FastAPI:
     ) -> Response:
         if refused := refuse_size(request):
             return refused
+        started = time.perf_counter()
         with span(f"api {request.method}", request.headers, trace=trace_id(request)):
             response = await call_next(request)
+        # The route's pattern, since real paths hold IDs and would make endless series.
+        route = getattr(request.scope.get("route"), "path", "other")
+        REQUESTS.labels(request.method, route, response.status_code).observe(
+            time.perf_counter() - started
+        )
         response.headers["X-Trace-Id"] = trace_id(request)
         response.headers["Cache-Control"] = "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
@@ -182,6 +190,8 @@ def create_app(services: Services) -> FastAPI:
                 policy_question=body.policy_question,
                 embedder=services.embedder,
             )
+            for item in receipt.items:
+                SERVED.labels(item.name, item.status).inc()
             return 201, {
                 "receipt_id": str(receipt.id),
                 "served_at": text(receipt.served_at),

@@ -1,5 +1,18 @@
 name: time-capsule
 
+x-capsule: &capsule
+  profiles: [demo]
+  image: ghcr.io/adeeshalytics/time-capsule:0.1.0
+  build: .
+  environment: &capsule-settings
+    CAPSULE_DATABASE_URL: postgresql://capsule:capsule@postgres:5432/capsule
+    CAPSULE_S3_ENDPOINT: http://objects:8333
+    CAPSULE_KEY_FILE: /keys/keys.json
+    CAPSULE_API: http://api:8000
+    CAPSULE_PUBLIC_API: http://127.0.0.1:${CAPSULE_API_PORT:-8000}
+  volumes:
+    - capsule-keys:/keys
+
 services:
   postgres:
     image: pgvector/pgvector:1.0.0-pg18
@@ -36,6 +49,35 @@ services:
       interval: 2s
       timeout: 3s
       retries: 30
+
+  setup:
+    <<: *capsule
+    command: [init]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      objects:
+        condition: service_healthy
+
+  api:
+    <<: *capsule
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${CAPSULE_API_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:8000/readyz')"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  demo:
+    <<: *capsule
+    command: [demo]
+    depends_on:
+      api:
+        condition: service_healthy
 
   kafka:
     profiles: [full]
@@ -138,5 +180,6 @@ services:
     mem_limit: 900m
 
 volumes:
+  capsule-keys:
   postgres-data:
   object-data:

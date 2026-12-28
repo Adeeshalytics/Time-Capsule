@@ -1,0 +1,170 @@
+{{- $name := include "capsule.name" . }}
+{{- $features := printf "%v" .Values.features.everySeconds }}
+{{- $workloads := list
+  (dict "part" "api" "args" (list "serve" "--host" "0.0.0.0") "port" 8000 "health" "/healthz" "ready" "/readyz" "values" .Values.api)
+  (dict "part" "worker" "args" (list "worker") "values" .Values.worker)
+  (dict "part" "auditor" "args" (list "auditor" "serve" "--host" "0.0.0.0" "--url" (.Values.auditor.url | default (printf "http://%s-auditor:8001/" $name))) "port" 8001 "health" "/healthz" "ready" "/healthz" "values" .Values.auditor)
+  (dict "part" "features" "args" (list "features" "--every" $features) "single" true "values" .Values.features)
+  (dict "part" "metrics" "args" (list "metrics") "port" 9100 "health" "/" "ready" "/" "values" .Values.metrics)
+}}
+{{- if .Values.kafkaServers }}
+{{- $workloads = append $workloads (dict "part" "ingest" "args" (list "ingest" "stream") "single" true "values" .Values.ingest) }}
+{{- end }}
+{{- range $w := $workloads }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}-{{ $w.part }}
+  labels:
+    {{- include "capsule.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ $w.part }}
+spec:
+  {{- if ne $w.part "api" }}
+  replicas: {{ $w.values.replicas | default 1 }}
+  {{- end }}
+  {{- if $w.single }}
+  strategy: {type: Recreate}
+  {{- end }}
+  selector:
+    matchLabels:
+      {{- include "capsule.selector" $ | nindent 6 }}
+      app.kubernetes.io/component: {{ $w.part }}
+  template:
+    metadata:
+      labels:
+        {{- include "capsule.selector" $ | nindent 8 }}
+        app.kubernetes.io/component: {{ $w.part }}
+      {{- if has $w.part (list "api" "auditor") }}
+      annotations:
+        checksum/settings: {{ include "capsule.env" $ | sha256sum }}
+      {{- end }}
+    spec:
+      {{- include "capsule.pod" $ | nindent 6 }}
+      {{- if eq $w.part "api" }}
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              {{- include "capsule.selector" $ | nindent 14 }}
+              app.kubernetes.io/component: api
+      {{- end }}
+      initContainers:
+        - name: wait
+          {{- include "capsule.container" $ | nindent 10 }}
+          args: [wait]
+          env: {{- include "capsule.appEnv" $ | nindent 12 }}
+          resources:
+            requests: {cpu: 20m, memory: 128Mi}
+            limits: {memory: 256Mi}
+      containers:
+        - name: {{ $w.part }}
+          {{- include "capsule.container" $ | nindent 10 }}
+          args: {{ toJson $w.args }}
+          env:
+            {{- include "capsule.appEnv" $ | nindent 12 }}
+            {{- if eq $w.part "api" }}
+            - {name: CAPSULE_METRICS_PORT, value: "9100"}
+            {{- end }}
+          {{- if $w.port }}
+          ports:
+            - {name: http, containerPort: {{ $w.port }}}
+            {{- if eq $w.part "api" }}
+            - {name: metrics, containerPort: 9100}
+            {{- end }}
+          startupProbe:
+            httpGet: {path: {{ $w.health }}, port: http}
+            periodSeconds: 3
+            failureThreshold: 40
+          livenessProbe:
+            httpGet: {path: {{ $w.health }}, port: http}
+            periodSeconds: 15
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet: {path: {{ $w.ready }}, port: http}
+            periodSeconds: 5
+            timeoutSeconds: 5
+          {{- end }}
+          resources: {{- toYaml $w.values.resources | nindent 12 }}
+{{- if $w.port }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}-{{ $w.part }}
+  labels:
+    {{- include "capsule.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ $w.part }}
+spec:
+  selector:
+    {{- include "capsule.selector" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ $w.part }}
+  ports:
+    - {name: http, port: {{ $w.port }}, targetPort: http}
+    {{- if eq $w.part "api" }}
+    - {name: metrics, port: 9100, targetPort: metrics}
+    {{- end }}
+{{- end }}
+{{- end }}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ $name }}-api
+  labels: {{- include "capsule.labels" . | nindent 4 }}
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: {{ $name }}-api}
+  minReplicas: {{ .Values.api.autoscaling.min }}
+  maxReplicas: {{ .Values.api.autoscaling.max }}
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: {type: Utilization, averageUtilization: {{ .Values.api.autoscaling.cpu }}}
+{{- if gt (int .Values.api.autoscaling.min) 1 }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ $name }}-api
+  labels: {{- include "capsule.labels" . | nindent 4 }}
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      {{- include "capsule.selector" . | nindent 6 }}
+      app.kubernetes.io/component: api
+{{- end }}
+{{- range $part, $args := dict "anchor" (list "anchor") "verify" (list "verify") }}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ $name }}-{{ $part }}
+  labels: {{- include "capsule.labels" $ | nindent 4 }}
+spec:
+  schedule: {{ index $.Values.jobs $part | quote }}
+  concurrencyPolicy: Forbid
+  failedJobsHistoryLimit: 5
+  successfulJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      # A failed verification must not be hidden by trying again until it passes.
+      backoffLimit: {{ ternary 0 3 (eq $part "verify") }}
+      template:
+        metadata:
+          labels:
+            {{- include "capsule.selector" $ | nindent 12 }}
+            app.kubernetes.io/component: {{ $part }}
+        spec:
+          {{- include "capsule.pod" $ | nindent 10 }}
+          restartPolicy: Never
+          containers:
+            - name: {{ $part }}
+              {{- include "capsule.container" $ | nindent 14 }}
+              args: {{ toJson $args }}
+              env: {{- include "capsule.appEnv" $ | nindent 16 }}
+              resources: {{- toYaml $.Values.jobs.resources | nindent 16 }}
+{{- end }}

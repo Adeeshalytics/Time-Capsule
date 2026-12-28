@@ -3,6 +3,7 @@
 !contexts
 !generated
 !policies
+!samples
 !review-ui
 review-ui/node_modules
 review-ui/dist

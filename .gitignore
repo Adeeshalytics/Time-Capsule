@@ -9,3 +9,8 @@ dist/
 services/mock-bank/target/
 .capsule/
 node_modules/
+
+# Terraform
+.terraform/
+*.tfstate*
+*.tfvars
