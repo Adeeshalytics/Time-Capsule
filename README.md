@@ -146,6 +146,8 @@ The last two come from [tests/load](tests/load) on a laptop with Docker Desktop.
   next, because the difference could come from the code.
 - **Full control defeats it.** Someone with both the signing key and the database could rewrite the
   chain. Only the anchors in locked storage would then show it.
+- **One signing key per store.** The key decides which anchors belong to a store, so two stores must not
+  share one.
 - **Synthetic only.** No bank has used it, and the Terraform files have not been applied.
 
 ## AI assistance
