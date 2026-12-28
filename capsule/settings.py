@@ -46,6 +46,8 @@ class Keys:
     @staticmethod
     def create() -> bool:
         """Create the key file. Returns False, changing nothing, if there already is one."""
+        if os.environ.get("CAPSULE_MASTER_KEY") and os.environ.get("CAPSULE_SIGNING_KEY"):
+            return False
         path = key_file()
         path.parent.mkdir(parents=True, exist_ok=True)
         content = {

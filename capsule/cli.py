@@ -12,7 +12,7 @@ from uuid import UUID, uuid4
 import psycopg
 import typer
 
-from capsule.database import app_url, database_url, migrate
+from capsule.database import allow_login, app_url, database_url, migrate, up_to_date
 from capsule.definitions import Context, Lock, Verdict, compare, load
 from capsule.features import refresh, register
 from capsule.generate import stale, write
@@ -77,12 +77,38 @@ def init() -> None:
     from capsule.verify import ObjectAnchors
 
     created = Keys.create()
-    typer.echo(f"Keys      {'created' if created else 'kept'} in {key_file()}")
+    typer.echo(f"Keys      {'created in ' + str(key_file()) if created else 'kept'}")
     with psycopg.connect(database_url(), autocommit=True) as connection:
         typer.echo(f"Tables    {len(migrate(connection))} migrations applied")
+        if login := os.environ.get("CAPSULE_APP_DATABASE_URL"):
+            allow_login(connection, login)
+            typer.echo("Login     ready for the application")
     ObjectArchive(object_client()).prepare()
     ObjectAnchors(object_client(), keep_days=anchor_days()).prepare()
     typer.echo("Archive   ready")
+
+
+@app.command()
+def wait(
+    seconds: Annotated[int, typer.Option(help="How long to wait before giving up")] = 300,
+    api: Annotated[bool, typer.Option("--api", help="Also wait for the API")] = False,
+) -> None:
+    """Wait until the tables for this version exist."""
+    import httpx
+
+    stop, address = _stop_on_signal(), os.environ.get("CAPSULE_API", API)
+    for _ in range(seconds):
+        try:
+            with psycopg.connect(app_url(), autocommit=True, connect_timeout=5) as connection:
+                ready = up_to_date(connection)
+            if ready and (not api or httpx.get(f"{address}/readyz").is_success):
+                return
+        except (psycopg.Error, httpx.HTTPError):
+            pass
+        if stop.wait(1):
+            break
+    typer.echo("Not ready in time", err=True)
+    raise typer.Exit(1)
 
 
 @app.command()
@@ -207,6 +233,43 @@ def answer_block(
         except NotWaiting as error:
             typer.echo(f"{case_id} is not waiting for an answer", err=True)
             raise typer.Exit(1) from error
+
+
+@app.command()
+def demo(
+    api: Api = API,
+    model: ModelName = "rules",
+    samples: Annotated[Path, typer.Option()] = Path("samples"),
+) -> None:
+    """Play the whole story on synthetic data. Needs an empty store and a running API."""
+    from capsule.agents.model import open_model
+    from capsule.ingest.archive import ObjectArchive
+    from capsule.walkthrough import NotEmpty, Walkthrough
+
+    keys = _keys()
+    load_policies()
+    with psycopg.connect(app_url(), autocommit=True) as connection:
+        story = Walkthrough(
+            connection,
+            database_url(),
+            _context(),
+            keys.signer,
+            keys.vault,
+            ObjectArchive(object_client()),
+            open_model(model),
+            lambda: _agent(api, model),
+            typer.echo,
+            samples,
+            embedder(),
+        )
+        try:
+            story.run()
+        except NotEmpty as error:
+            typer.echo(str(error), err=True)
+            raise typer.Exit(1) from error
+    save_anchor()
+    typer.echo("\nNow resolve a case yourself. Open the review screen, signed in for an hour:")
+    open_screen(api=os.environ.get("CAPSULE_PUBLIC_API", api), show=False)
 
 
 @app.command()
@@ -504,6 +567,7 @@ def verify(
         if anchors:
             checked, found = check_anchors(connection, ObjectAnchors(object_client()), verifier)
             problems += found
+        connection.execute("INSERT INTO verifications (problems) VALUES (%s)", [len(problems)])
     for problem in problems:
         typer.echo(problem, err=True)
     if problems:
@@ -514,6 +578,14 @@ def verify(
         typer.echo(
             f"Matched {checked} anchors" if checked else "No anchors yet: run capsule anchor"
         )
+
+
+@app.command()
+def metrics(port: Annotated[int, typer.Option()] = 9100) -> None:
+    """Serve numbers about the store to Prometheus."""
+    from capsule.metrics import serve_store_metrics
+
+    serve_store_metrics(app_url(), port, _stop_on_signal())
 
 
 @app.command("anchor")

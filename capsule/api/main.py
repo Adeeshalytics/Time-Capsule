@@ -5,6 +5,7 @@ from typing import Any
 
 import redis
 from fastapi import FastAPI
+from prometheus_client import start_http_server
 from psycopg_pool import ConnectionPool
 
 from capsule.api.app import Services, create_app
@@ -47,6 +48,9 @@ def app_from_environment() -> FastAPI:
     start_exporting("context-api")
     keys, context = Keys.load(), load(context_file())
     mask_logs(context.personal_data)
+    if port := os.environ.get("CAPSULE_METRICS_PORT"):
+        # On a port of its own, so it is never public by accident.
+        start_http_server(int(port))
 
     values: Values = StoredValues()
     if os.environ.get("CAPSULE_SERVE_FROM") == "feast":

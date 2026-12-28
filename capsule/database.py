@@ -1,9 +1,11 @@
 import os
 from importlib import resources
+from importlib.resources.abc import Traversable
 from typing import Any
 
 import psycopg
-from psycopg.conninfo import make_conninfo
+from psycopg import sql
+from psycopg.conninfo import conninfo_to_dict, make_conninfo
 
 DEFAULT_URL = "postgresql://capsule:capsule@127.0.0.1:5434/capsule"
 
@@ -23,12 +25,36 @@ def app_url(url: str | None = None) -> str:
     return make_conninfo(url or database_url(), options=f"-c role={APP_ROLE}")
 
 
+def allow_login(connection: Connection, url: str) -> None:
+    """Let this address's user in, with only the rights the application needs."""
+    found = conninfo_to_dict(url)
+    user, password = str(found["user"]), str(found["password"])
+    name = sql.Identifier(user)
+    row = connection.execute(
+        "SELECT rolsuper OR rolcreaterole FROM pg_roles WHERE rolname = %s", [user]
+    ).fetchone()
+    if row and row[0]:
+        raise ValueError(f"{user} is an administrator, so it cannot be the application's login")
+    verb = "ALTER" if row else "CREATE"
+    connection.execute(
+        sql.SQL("{} ROLE {} LOGIN PASSWORD {}").format(sql.SQL(verb), name, sql.Literal(password))
+    )
+    connection.execute(sql.SQL("GRANT {} TO {}").format(sql.Identifier(APP_ROLE), name))
+
+
+def _files() -> list[Traversable]:
+    found = resources.files("capsule.migrations").iterdir()
+    return sorted((f for f in found if f.name.endswith(".sql")), key=lambda f: f.name)
+
+
+def up_to_date(connection: Connection) -> bool:
+    done = {row[0] for row in connection.execute("SELECT name FROM migrations")}
+    return all(file.name in done for file in _files())
+
+
 def migrate(connection: Connection) -> list[str]:
     """Apply migrations that have not run yet, in name order, and return their names."""
-    files = sorted(
-        (f for f in resources.files("capsule.migrations").iterdir() if f.name.endswith(".sql")),
-        key=lambda f: f.name,
-    )
+    files = _files()
     with connection.transaction():
         connection.execute("SELECT pg_advisory_xact_lock(7203114, 0)")
         connection.execute(
