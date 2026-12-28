@@ -9,6 +9,7 @@ from typing import Any, Literal
 from uuid import UUID
 
 from langgraph.checkpoint.memory import InMemorySaver
+from psycopg.rows import class_row
 
 from capsule.agents.fraud import NAME, VERSION, build
 from capsule.agents.model import Alert, Model
@@ -84,7 +85,11 @@ def replay_impact(
     on_result: Callable[[Replay], None] = lambda _: None,
     embedder: Embedder | None = None,
 ) -> list[Replay]:
-    """Replay every decision an impact run found. Those that change go to a person."""
+    """Replay every decision an impact run found. Those that change go to a person.
+
+    A decision this run already has a clear answer for is not replayed again, so a job that stopped
+    halfway can simply be started once more.
+    """
     if not connection.execute("SELECT 1 FROM impact_runs WHERE id = %s", [run_id]).fetchone():
         raise NoSuchRun(str(run_id))
     corrections: dict[UUID, dict[str, str | None]] = {}
@@ -97,8 +102,13 @@ def replay_impact(
         corrections.setdefault(decision_id, {})[feature] = value
     replays = []
     for decision_id, corrected in corrections.items():
-        replay = replay_decision(connection, decision_id, corrected, model, verifier, embedder)
-        _save(connection, run_id, replay)
+        replay = _answered(connection, run_id, decision_id)
+        if replay is None:
+            replay = _save(
+                connection,
+                run_id,
+                replay_decision(connection, decision_id, corrected, model, verifier, embedder),
+            )
         on_result(replay)
         replays.append(replay)
     return replays
@@ -273,8 +283,23 @@ def _list(outcomes: Sequence[str]) -> str:
     return ", ".join(outcomes)
 
 
-def _save(connection: Connection, run_id: UUID, replay: Replay) -> None:
+def _answered(connection: Connection, run_id: UUID, decision_id: UUID) -> Replay | None:
+    with connection.cursor(row_factory=class_row(Replay)) as cursor:
+        return cursor.execute(
+            "SELECT decision_id, result, detail, original, control, corrected FROM replays"
+            " WHERE impact_run_id = %s AND decision_id = %s AND result <> 'inconclusive'"
+            " ORDER BY created_at LIMIT 1",
+            [run_id, decision_id],
+        ).fetchone()
+
+
+def _save(connection: Connection, run_id: UUID, replay: Replay) -> Replay:
+    """Store a replay, unless another worker answered first, and return the one that counts."""
     with connection.transaction():
+        # The chain's lock, which resolving a review also takes, so an open one stays open here.
+        connection.execute("SELECT pg_advisory_xact_lock(7203114, 3)")
+        if answered := _answered(connection, run_id, replay.decision_id):
+            return answered
         row = connection.execute(
             "INSERT INTO replays"
             " (impact_run_id, decision_id, result, detail, original, control, corrected)"
@@ -290,10 +315,16 @@ def _save(connection: Connection, run_id: UUID, replay: Replay) -> None:
             ],
         ).fetchone()
         assert row is not None
-        if replay.result == "changed":
+        waiting = connection.execute(
+            "SELECT 1 FROM reviews r WHERE r.decision_id = %s"
+            " AND NOT EXISTS (SELECT 1 FROM review_outcomes o WHERE o.review_id = r.id)",
+            [replay.decision_id],
+        ).fetchone()
+        if replay.result == "changed" and not waiting:
             review = connection.execute(
                 "INSERT INTO reviews (replay_id, decision_id) VALUES (%s, %s) RETURNING id",
                 [row[0], replay.decision_id],
             ).fetchone()
             assert review is not None
             announce(connection, "decision.questioned", review[0])
+    return replay
