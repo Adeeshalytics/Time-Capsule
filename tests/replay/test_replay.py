@@ -1,6 +1,10 @@
+import threading
+from collections.abc import Iterable
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 from uuid import UUID, uuid4
 
+import psycopg
 import pytest
 
 from capsule.agents.model import Assessment, RulesModel, guarded
@@ -158,6 +162,147 @@ def test_reviews_are_resolved_once_and_signed(
         connection.execute("SET LOCAL session_replication_role = replica")
         connection.execute("UPDATE review_outcomes SET resolution = 'accepted'")
     assert verify_ledger(connection, signer.verifier) != []
+
+
+def stored(connection: Connection) -> tuple[int, int]:
+    """How many replays and reviews there are."""
+    row = connection.execute(
+        "SELECT (SELECT count(*) FROM replays), (SELECT count(*) FROM reviews)"
+    ).fetchone()
+    assert row is not None
+    return row[0], row[1]
+
+
+def new_phone(connection: Connection, signer: Signer) -> UUID:
+    """The impact run of a late record that would change the decision."""
+    late = add(connection, signer, phone("d2", 30, "b")).facts
+    return of_facts(connection, [f.position for f in late]).run_id
+
+
+def lower_average(connection: Connection, signer: Signer) -> UUID:
+    """The impact run of a correction that would also change it, for another reason."""
+    fixed = add(connection, signer, payment("t1", 60, "20.00", revision=2)).facts
+    return of_facts(connection, [f.position for f in fixed]).run_id
+
+
+def test_replaying_a_run_again_adds_nothing(
+    cleared: tuple[Connection, UUID], signer: Signer
+) -> None:
+    connection, _ = cleared
+    run_id = new_phone(connection, signer)
+    first = replay_impact(connection, run_id, RulesModel(), signer.verifier)
+    assert replay_impact(connection, run_id, Wavering(1), signer.verifier) == first
+    assert stored(connection) == (1, 1)
+
+
+def test_an_inconclusive_replay_can_be_tried_again(
+    cleared: tuple[Connection, UUID], signer: Signer
+) -> None:
+    connection, _ = cleared
+    run_id = new_phone(connection, signer)
+    results = [
+        replay_impact(connection, run_id, model, signer.verifier)[0].result
+        for model in (Wavering(1), RulesModel())
+    ]
+    assert results == ["inconclusive", "changed"]
+    assert stored(connection) == (2, 1)
+
+
+class Failing(RulesModel):
+    """Stops answering after a number of calls."""
+
+    def __init__(self, calls: int) -> None:
+        self.left = calls
+
+    def assess(self, *args: Any) -> Assessment:
+        self.left -= 1
+        if self.left < 0:
+            raise ConnectionError("the model is down")
+        return super().assess(*args)
+
+
+def test_a_replay_carries_on_after_a_failure(connection: Connection, signer: Signer) -> None:
+    load(connection, signer, "before")
+    cases = decide_all(connection, signer)
+    impact = of_facts(connection, positions_of(connection, load(connection, signer, "after")))
+    with pytest.raises(ConnectionError):
+        replay_impact(connection, impact.run_id, Failing(10), signer.verifier)
+    assert stored(connection)[0] == 1
+    replays = replay_impact(connection, impact.run_id, RulesModel(), signer.verifier)
+    assert {r.decision_id for r in replays} == set(impact.decisions) <= set(cases)
+    changed = sum(r.result == "changed" for r in replays)
+    assert stored(connection) == (len(replays), changed)
+
+
+class Together(RulesModel):
+    """Answers only once every replay has reached the model."""
+
+    def __init__(self, count: int) -> None:
+        self.barrier = threading.Barrier(count, timeout=30)
+        self.waited: set[int] = set()
+
+    def assess(self, *args: Any) -> Assessment:
+        if threading.get_ident() not in self.waited:
+            self.waited.add(threading.get_ident())
+            self.barrier.wait()
+        return super().assess(*args)
+
+
+def at_once(url: str, signer: Signer, runs: Iterable[UUID]) -> None:
+    runs = list(runs)
+    model = Together(len(runs))
+
+    def one(run_id: UUID) -> None:
+        with psycopg.connect(url, autocommit=True) as connection:
+            replay_impact(connection, run_id, model, signer.verifier)
+
+    with ThreadPoolExecutor(len(runs)) as pool:
+        list(pool.map(one, runs))
+
+
+def test_two_workers_on_the_same_run(
+    cleared: tuple[Connection, UUID], fresh_url: str, signer: Signer
+) -> None:
+    connection, _ = cleared
+    run_id = new_phone(connection, signer)
+    at_once(fresh_url, signer, [run_id, run_id])
+    assert stored(connection) == (1, 1)
+
+
+def test_two_corrections_open_one_review(
+    cleared: tuple[Connection, UUID], fresh_url: str, signer: Signer
+) -> None:
+    connection, _ = cleared
+    at_once(fresh_url, signer, [new_phone(connection, signer), lower_average(connection, signer)])
+    assert stored(connection) == (2, 1)
+
+
+def test_an_open_review_shows_the_latest_replay(
+    cleared: tuple[Connection, UUID], signer: Signer
+) -> None:
+    connection, _ = cleared
+    replay_impact(connection, new_phone(connection, signer), RulesModel(), signer.verifier)
+    (first,) = open_reviews(connection)
+    # Far below the payment, so the new phone now calls for a block.
+    late = add(connection, signer, payment("t1", 60, "20.00", revision=2)).facts
+    positions = [*range(1, late[0].position + 1)]
+    run_id = of_facts(connection, positions).run_id
+    replay_impact(connection, run_id, RulesModel(), signer.verifier)
+    (latest,) = open_reviews(connection)
+    assert (latest.id, first.detail) == (first.id, "cleared becomes escalated")
+    assert latest.detail == "cleared becomes blocked"
+
+
+def test_a_question_after_an_answer_opens_a_new_review(
+    cleared: tuple[Connection, UUID], signer: Signer
+) -> None:
+    connection, _ = cleared
+    replay_impact(connection, new_phone(connection, signer), RulesModel(), signer.verifier)
+    (first,) = open_reviews(connection)
+    resolve(connection, signer, first.id, "accepted", by="asha", reason="a known phone")
+    replay_impact(connection, lower_average(connection, signer), RulesModel(), signer.verifier)
+    (second,) = open_reviews(connection)
+    assert second.id != first.id
 
 
 def test_unknown_ids(connection: Connection, signer: Signer) -> None:
