@@ -19,7 +19,7 @@ def as_text(explanation: Explanation) -> str:
         lines.append(f"{answer.name:<16} {cells[0]:<12} {cells[1]:<12} {cells[2]:<12} {causes}")
     facts = {fact.fact_id: fact for answer in e.features for fact in answer.facts}
     if facts:
-        lines += ["", "Learned after the decision"]
+        lines += ["", "Learned after the agent was answered"]
     for fact in sorted(facts.values(), key=lambda fact: fact.position):
         lines.append(
             f"  {fact.kind} {fact.source_key} revision {fact.revision}:"

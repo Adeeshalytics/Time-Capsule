@@ -1,7 +1,7 @@
 """Running a past decision again, first as it was and then with corrected facts."""
 
 import hashlib
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
 from importlib.metadata import version
@@ -138,8 +138,9 @@ def replay_decision(
         fixed = values | {
             name: typed(v, types[name]) for name, v in corrections.items() if name in types
         }
-        if any(name.startswith(POLICY) for name in corrections):
-            shown = _in_force(connection, body, embedder or WordHashes())
+        policies = {name.removeprefix(POLICY) for name in corrections if name.startswith(POLICY)}
+        if policies:
+            shown = _in_force(connection, body, policies, embedder or WordHashes())
         corrected += [_run(alert, fixed, shown, model) for _ in range(TIMES)]
     except CannotReplay as error:
         return finish("inconclusive", str(error))
@@ -220,9 +221,9 @@ def _shown(connection: Connection, receipt_ids: Sequence[str]) -> list[dict[str,
 
 
 def _in_force(
-    connection: Connection, body: Mapping[str, Any], embedder: Embedder
+    connection: Connection, body: Mapping[str, Any], changed: Collection[str], embedder: Embedder
 ) -> list[dict[str, Any]]:
-    """What the same policy question finds for the decision's moment, knowing what we know now."""
+    """What the same policy question finds for the same moment, knowing what we know now."""
     row = connection.execute(
         "SELECT body FROM ledger WHERE id = ANY(%s) AND body->>'policy_question' IS NOT NULL"
         " ORDER BY number DESC LIMIT 1",
@@ -232,16 +233,20 @@ def _in_force(
     if row is None or clock is None:
         return []
     receipt = row[0]
-    documents = sorted({p["document"] for p in receipt["passages"]})
+    # Older receipts do not say how the search was made.
+    made = receipt.get("policy_search") or {
+        "documents": sorted({p["document"] for p in receipt["passages"]} | set(changed)),
+        "limit": max(1, len(receipt["passages"])),
+    }
     found = search(
         connection,
         receipt["policy_question"],
         caller=receipt["caller"],
-        documents=documents,
-        at=datetime.fromisoformat(body["decided_at"]),
+        documents=made["documents"],
+        at=datetime.fromisoformat(receipt["served_at"]),
         known_at=clock[0],
         embedder=embedder,
-        limit=max(1, len(receipt["passages"])),
+        limit=made["limit"],
     )
     return [
         {

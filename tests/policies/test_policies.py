@@ -6,7 +6,7 @@ from typing import Any
 import pytest
 
 from capsule.agents.fraud import POLICY_QUESTION
-from capsule.agents.model import RulesModel
+from capsule.agents.model import Alert, Assessment, Features, Passages, RulesModel
 from capsule.database import Connection
 from capsule.explain import explain
 from capsule.features import refresh
@@ -195,6 +195,64 @@ def test_a_policy_stored_late_reaches_past_decisions(
     assert effect.cause is Cause.POLICY_CHANGE
     (replay,) = replay_impact(connection, impact.run_id, RulesModel(), signer.verifier)
     assert replay.result == "same"
+
+
+class Reader(RulesModel):
+    """Remembers which policy versions it was shown."""
+
+    def __init__(self) -> None:
+        self.seen: list[set[tuple[str, int]]] = []
+
+    def assess(self, alert: Alert, features: Features, passages: Passages = ()) -> Assessment:
+        self.seen.append({(p["document"], p["version"]) for p in passages})
+        return super().assess(alert, features, passages)
+
+
+def undocumented(connection: Connection, signer: Signer) -> Any:
+    """A decision made before any policy was stored."""
+    add(connection, signer, payment("t1", 60), phone("d1", 9000, "a"), phone("d2", 30, "b"))
+    refresh(connection, CONTEXT)
+    alert = ALERTS[0].model_copy(update={"customer_id": "c1", "amount_lkr": "500.00"})
+    return decide_alert(connection, signer, alert)
+
+
+def test_a_first_policy_stored_late(connection: Connection, signer: Signer) -> None:
+    apply_access(connection, CONTEXT)
+    decision_id = undocumented(connection, signer)
+    add_version(connection, POLICIES[0], WORDS)
+    impact = of_policy(connection, "fraud-policy")
+    (effect,) = impact.effects
+    assert (effect.decision_id, effect.served) == (decision_id, None)
+    assert (effect.before, effect.after) == (None, "1")
+    reader = Reader()
+    replay_impact(connection, impact.run_id, reader, signer.verifier)
+    assert reader.seen == [set()] * 3 + [{("fraud-policy", 1)}] * 3
+
+
+def test_a_policy_the_agent_may_not_read(connection: Connection, signer: Signer) -> None:
+    undocumented(connection, signer)
+    add_version(connection, POLICIES[0], WORDS)
+    impact = of_policy(connection, "fraud-policy")
+    assert (impact.considered, impact.effects) == (0, [])
+
+
+def test_a_policy_nobody_searched(connection: Connection, signer: Signer) -> None:
+    set_access(connection, "fraud-agent", "staff-policy", allowed=True)
+    undocumented(connection, signer)
+    add_version(connection, policy(1, 30, "## Staff\n\nnew phone", "staff-policy"), WORDS)
+    assert of_policy(connection, "staff-policy").considered == 0
+
+
+def test_a_version_that_had_already_expired(
+    decided: tuple[Connection, Any],
+) -> None:
+    """A search never falls back to an older version, so none applied."""
+    connection, _ = decided
+    begins, ends = (datetime.now(UTC) - timedelta(days=count) for count in (3, 1))
+    expired = PolicyFile("fraud-policy", 9, begins, ends, "## New phones\n\nrule")
+    add_version(connection, expired, WORDS)
+    (effect,) = of_policy(connection, "fraud-policy").effects
+    assert (effect.before, effect.after) == ("1", None)
 
 
 def test_changed_policy_text_is_found(decided: tuple[Connection, Any], signer: Signer) -> None:
