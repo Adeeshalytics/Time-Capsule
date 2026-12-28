@@ -46,6 +46,10 @@ def verify_facts(connection: Connection, verifier: Verifier) -> list[str]:
     """Describe everything wrong with the stored history. An empty list means it is intact."""
     from capsule.history.store import Fact
 
+    # Read before the links, so facts that arrive during the check do not look unsigned.
+    newest = connection.execute("SELECT coalesce(max(position), 0) FROM facts").fetchone()
+    assert newest is not None
+
     problems: list[str] = []
     previous_hash, next_link, next_position = START, 1, 1
     with connection.cursor(row_factory=dict_row) as cursor:
@@ -82,11 +86,15 @@ def verify_facts(connection: Connection, verifier: Verifier) -> list[str]:
         previous_hash = row["hash"]
         next_link, next_position = row["link"] + 1, row["last_position"] + 1
     unsigned = connection.execute(
-        "SELECT count(*) FROM facts WHERE position >= %s", [next_position]
+        "SELECT count(*) FILTER (WHERE position < 1),"
+        " count(*) FILTER (WHERE position BETWEEN %s AND %s) FROM facts",
+        [next_position, newest[0]],
     ).fetchone()
     assert unsigned is not None
     if unsigned[0]:
-        problems.append(f"{unsigned[0]} facts after position {next_position - 1} are not signed")
+        problems.append(f"{unsigned[0]} facts before position 1 are not signed")
+    if unsigned[1]:
+        problems.append(f"{unsigned[1]} facts after position {next_position - 1} are not signed")
     return problems
 
 

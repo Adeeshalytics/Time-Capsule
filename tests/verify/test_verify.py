@@ -22,8 +22,8 @@ class MemoryAnchors:
     def save(self, name: str, data: bytes) -> None:
         self.saved[name] = data
 
-    def read_all(self, prefix: str) -> Iterator[tuple[str, bytes]]:
-        yield from ((n, d) for n, d in self.saved.items() if n.startswith(prefix))
+    def read_all(self) -> Iterator[tuple[str, bytes]]:
+        yield from self.saved.items()
 
 
 @pytest.fixture
@@ -138,3 +138,30 @@ def test_a_forged_anchor_is_found(decided: Connection, signer: Signer) -> None:
     anchors = MemoryAnchors()
     anchor(decided, anchors, Signer.generate())
     assert "signature" in check_anchors(decided, anchors, signer.verifier)[1][0]
+
+
+def rename_store(connection: Connection) -> None:
+    with connection.transaction():
+        connection.execute("SET LOCAL session_replication_role = replica")
+        connection.execute("UPDATE store_identity SET id = gen_random_uuid()")
+
+
+def test_renaming_the_store_does_not_hide_its_anchors(decided: Connection, signer: Signer) -> None:
+    """The name is in the database being checked, so it cannot decide which anchors count."""
+    anchors = MemoryAnchors()
+    anchor(decided, anchors, signer)
+    cut_off_the_end(decided)
+    rename_store(decided)
+    checked, problems = check_anchors(decided, anchors, signer.verifier)
+    assert checked == 1
+    assert "saved for another store" in problems[0]
+    assert "entry 4 was removed" in problems[1]
+
+
+def test_another_store_in_the_same_bucket_is_left_alone(
+    decided: Connection, signer: Signer
+) -> None:
+    anchors = MemoryAnchors()
+    anchor(decided, anchors, Signer.generate())
+    rename_store(decided)
+    assert check_anchors(decided, anchors, signer.verifier) == (0, [])
