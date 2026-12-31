@@ -157,10 +157,6 @@ The last two come from [tests/load](tests/load) on a laptop with Docker Desktop.
   policy dates, access grants and quarantined records are not.
 - **Synthetic only.** No bank has used it, and the Terraform files have not been applied.
 
-## AI assistance
-
-Claude, by Anthropic, wrote the code, tests and documentation, working from the author's project plan.
-
 ## Development
 
 ```sh
